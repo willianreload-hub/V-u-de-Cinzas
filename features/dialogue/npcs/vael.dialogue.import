@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://btfglk1ys35dp"
+path="res://.godot/imported/vael.dialogue-a84b9d1f4155c3fc817cc5316a651f0b.tres"
+
+[deps]
+
+source_file="res://features/dialogue/npcs/vael.dialogue"
+dest_files=["res://.godot/imported/vael.dialogue-a84b9d1f4155c3fc817cc5316a651f0b.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,22 @@
+~ start
+Mestra Vael: Toda técnica começa quando o corpo aprende a escutar. O aço só responde depois.
+- O que ensina a praça?
+	=> lessons
+- Quero treinar minhas habilidades.
+	=> service
+- Preciso partir.
+	=> END
+
+~ lessons
+Mestra Vael: A disciplina não é força cega. Nas ruínas, um golpe no tempo certo vale mais que três desesperados.
+- Mostre minhas técnicas.
+	=> service
+- Obrigado. Até logo.
+	=> END
+
+~ service
+Mestra Vael: Traga ouro e materiais; ajustaremos suas técnicas sem promessas vazias.
+- Abrir o treino. [#service=skills]
+	=> END
+- Fica para outra hora.
+	=> END

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://djmlmi6lwtojc"
+path="res://.godot/imported/mael.dialogue-5fc2ba493da368987321d843c17d7828.tres"
+
+[deps]
+
+source_file="res://features/dialogue/npcs/mael.dialogue"
+dest_files=["res://.godot/imported/mael.dialogue-5fc2ba493da368987321d843c17d7828.tres"]
+
+[params]
+
+defaults=true

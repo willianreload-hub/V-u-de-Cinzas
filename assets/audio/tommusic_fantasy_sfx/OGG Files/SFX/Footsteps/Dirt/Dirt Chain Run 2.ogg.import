@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://chvrw3f4ttneo"
+path="res://.godot/imported/Dirt Chain Run 2.ogg-890b8dc35b97770be22caf7df94e8b02.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/tommusic_fantasy_sfx/OGG Files/SFX/Footsteps/Dirt/Dirt Chain Run 2.ogg"
+dest_files=["res://.godot/imported/Dirt Chain Run 2.ogg-890b8dc35b97770be22caf7df94e8b02.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

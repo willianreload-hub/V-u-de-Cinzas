@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dfj1xn577isw4"
+path="res://.godot/imported/River Stream Loop.ogg-e6d241d17a132bf5a9093e1d33531982.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/tommusic_fantasy_sfx/OGG Files/SFX/Waterfalls Rivers and Streams/River Stream Loop.ogg"
+dest_files=["res://.godot/imported/River Stream Loop.ogg-e6d241d17a132bf5a9093e1d33531982.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

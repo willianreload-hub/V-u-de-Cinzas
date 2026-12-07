@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cd433f70a3l04"
+path="res://.godot/imported/Inside Day Storm.ogg-07843a9dc7c474d9cc2f8243de078f5c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/tommusic_fantasy_sfx/OGG Files/BGS Loops/Interior Day/Inside Day Storm.ogg"
+dest_files=["res://.godot/imported/Inside Day Storm.ogg-07843a9dc7c474d9cc2f8243de078f5c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

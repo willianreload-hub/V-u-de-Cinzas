@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b3cl27mgy2md8"
+path="res://.godot/imported/iara.dialogue-7337dc8a8e4fbac4316d1367b5e1a460.tres"
+
+[deps]
+
+source_file="res://features/dialogue/npcs/iara.dialogue"
+dest_files=["res://.godot/imported/iara.dialogue-7337dc8a8e4fbac4316d1367b5e1a460.tres"]
+
+[params]
+
+defaults=true

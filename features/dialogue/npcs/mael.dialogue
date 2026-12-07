@@ -1,0 +1,45 @@
+~ start
+Faroleiro Mael: Ouça a maré. Há ecos que não pertencem às ondas; esta noite, o farol respondeu primeiro.
+- Como está o pedido da costa?
+	if context.bounty_status == "claimed":
+		=> bounty_claimed
+	if context.bounty_status == "complete":
+		=> bounty_complete
+	=> bounty_active
+- O que há no farol?
+	=> lighthouse
+- Preciso partir.
+	=> END
+
+~ bounty_active
+Faroleiro Mael: O pedido fala em {{ bounty_target }} arautos do eco. Você silenciou {{ bounty_kills }}; ainda há vozes na água.
+- Fale do farol.
+	=> lighthouse
+- Entendi. Até logo.
+	=> END
+
+~ bounty_complete
+Faroleiro Mael: A maré já não conta arautos entre as vozes. Deixe qualquer acerto de recompensa para o registro de contratos.
+- O farol continua aceso?
+	=> lighthouse
+- Até logo.
+	=> END
+
+~ bounty_claimed
+Faroleiro Mael: Aquele pedido terminou, mas o farol submerso ainda pulsa sob a água.
+- Conte sobre o farol.
+	=> lighthouse
+- Até logo.
+	=> END
+
+~ lighthouse
+Faroleiro Mael: A luz acendeu sozinha. Quando o Arauto chama, até a costa parece prender a respiração.
+- Como vai o contrato principal?
+	=> quest
+- Vou escutar de longe.
+	=> END
+
+~ quest
+Faroleiro Mael: O contrato {{ quest_id }} marca {{ quest_progress }} de {{ quest_target }} em {{ quest_objective }}. A maré não espera por quem hesita.
+- Obrigado, Mael.
+	=> END

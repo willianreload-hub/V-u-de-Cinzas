@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dr0xjpjh70muo"
+path="res://.godot/imported/Wood Chain Jump.ogg-2a370fb56d15858632b9bc886b2be609.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/tommusic_fantasy_sfx/OGG Files/SFX/Footsteps/Wood/Wood Chain Jump.ogg"
+dest_files=["res://.godot/imported/Wood Chain Jump.ogg-2a370fb56d15858632b9bc886b2be609.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

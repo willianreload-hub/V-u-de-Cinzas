@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://7ipq7nnl26d"
+path="res://.godot/imported/corvo.dialogue-6a6723b838fc58edeb643691a9904867.tres"
+
+[deps]
+
+source_file="res://features/dialogue/npcs/corvo.dialogue"
+dest_files=["res://.godot/imported/corvo.dialogue-6a6723b838fc58edeb643691a9904867.tres"]
+
+[params]
+
+defaults=true

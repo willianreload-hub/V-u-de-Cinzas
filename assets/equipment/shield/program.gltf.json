@@ -1,0 +1,1154 @@
+{
+  "schema": "modeling.program",
+  "schemaVersion": 1,
+  "kind": "model.create",
+  "intent": "Véu de Cinzas: original shield, hand grip at origin",
+  "units": {
+    "length": "m",
+    "angle": "rad",
+    "time": "s"
+  },
+  "coordinateSystem": {
+    "handedness": "right",
+    "upAxis": "y",
+    "forwardAxis": "z"
+  },
+  "spatialEnvelope": {
+    "min": [
+      -0.455,
+      -0.544,
+      -0.093
+    ],
+    "max": [
+      0.455,
+      0.467,
+      0.214
+    ],
+    "tolerance": 0.022
+  },
+  "requires": [
+    "modeling.feature.axis",
+    "modeling.feature.beveled-box",
+    "modeling.feature.cylinder",
+    "modeling.feature.ellipsoid",
+    "modeling.feature.extrude",
+    "modeling.feature.hollow-cylinder",
+    "modeling.pattern.linear",
+    "modeling.pattern.mirror",
+    "modeling.scene",
+    "modeling.spatial-envelope"
+  ],
+  "parameters": [],
+  "operations": [
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.grip-origin",
+      "key": "shield.grip-origin",
+      "name": "ShieldGripRoot",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.wood",
+      "key": "finish.wood",
+      "baseColor": "#63452F",
+      "metallic": 0,
+      "roughness": 0.74,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.body.feature",
+      "key": "shield.body.feature",
+      "feature": {
+        "type": "profile.extrude",
+        "profile": [
+          [
+            0,
+            -0.52
+          ],
+          [
+            0.34,
+            -0.18
+          ],
+          [
+            0.43,
+            0.26
+          ],
+          [
+            0.28,
+            0.44
+          ],
+          [
+            -0.28,
+            0.44
+          ],
+          [
+            -0.43,
+            0.26
+          ],
+          [
+            -0.34,
+            -0.18
+          ]
+        ],
+        "depth": 0.07,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.body.component",
+      "key": "shield.body.component",
+      "feature": "shield.body.feature",
+      "appearance": "finish.wood"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.body",
+      "key": "shield.body",
+      "name": "body",
+      "parent": "shield.grip-origin",
+      "component": "shield.body.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0.085
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.wood-light",
+      "key": "finish.wood-light",
+      "baseColor": "#96724A",
+      "metallic": 0,
+      "roughness": 0.7,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.plank.center.feature",
+      "key": "shield.plank.center.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.15,
+          0.81,
+          0.008
+        ],
+        "bevelRadius": 0.002,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.plank.center.component",
+      "key": "shield.plank.center.component",
+      "feature": "shield.plank.center.feature",
+      "appearance": "finish.wood-light"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.plank.center",
+      "key": "shield.plank.center",
+      "name": "plank_center",
+      "parent": "shield.grip-origin",
+      "component": "shield.plank.center.component",
+      "transform": {
+        "translation": [
+          0,
+          0.025,
+          0.123
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.plank.left.feature",
+      "key": "shield.plank.left.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.15,
+          0.65,
+          0.008
+        ],
+        "bevelRadius": 0.002,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.plank.left.component",
+      "key": "shield.plank.left.component",
+      "feature": "shield.plank.left.feature",
+      "appearance": "finish.wood-light"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.plank.left",
+      "key": "shield.plank.left",
+      "name": "plank_left",
+      "parent": "shield.grip-origin",
+      "component": "shield.plank.left.component",
+      "transform": {
+        "translation": [
+          0.178,
+          0.087,
+          0.123
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "shield.plank.right",
+      "key": "shield.plank.right",
+      "source": "shield.plank.left",
+      "pattern": {
+        "type": "mirror",
+        "axis": "x",
+        "offset": 0,
+        "parent": "shield.grip-origin"
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.plank.outer.left.feature",
+      "key": "shield.plank.outer.left.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.113,
+          0.235,
+          0.008
+        ],
+        "bevelRadius": 0.002,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.plank.outer.left.component",
+      "key": "shield.plank.outer.left.component",
+      "feature": "shield.plank.outer.left.feature",
+      "appearance": "finish.wood-light"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.plank.outer.left",
+      "key": "shield.plank.outer.left",
+      "name": "plank_outer_left",
+      "parent": "shield.grip-origin",
+      "component": "shield.plank.outer.left.component",
+      "transform": {
+        "translation": [
+          0.319,
+          0.183,
+          0.123
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "shield.plank.outer.right",
+      "key": "shield.plank.outer.right",
+      "source": "shield.plank.outer.left",
+      "pattern": {
+        "type": "mirror",
+        "axis": "x",
+        "offset": 0,
+        "parent": "shield.grip-origin"
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.dark-steel",
+      "key": "finish.dark-steel",
+      "baseColor": "#34434D",
+      "metallic": 1,
+      "roughness": 0.48,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rim.0.feature",
+      "key": "shield.rim.0.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.5048326112068524,
+          0.035,
+          0.052
+        ],
+        "bevelRadius": 0.009,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rim.0.component",
+      "key": "shield.rim.0.component",
+      "feature": "shield.rim.0.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rim.0",
+      "key": "shield.rim.0",
+      "name": "rim_0",
+      "parent": "shield.grip-origin",
+      "component": "shield.rim.0.component",
+      "transform": {
+        "translation": [
+          0.17,
+          -0.35,
+          0.13
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0.7853981633974483
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rim.1.feature",
+      "key": "shield.rim.1.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.4731102314577124,
+          0.035,
+          0.052
+        ],
+        "bevelRadius": 0.009,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rim.1.component",
+      "key": "shield.rim.1.component",
+      "feature": "shield.rim.1.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rim.1",
+      "key": "shield.rim.1",
+      "name": "rim_1",
+      "parent": "shield.grip-origin",
+      "component": "shield.rim.1.component",
+      "transform": {
+        "translation": [
+          0.385,
+          0.04000000000000001,
+          0.13
+        ],
+        "rotationRad": [
+          0,
+          0,
+          1.3690339824746096
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rim.2.feature",
+      "key": "shield.rim.2.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.2583074902771996,
+          0.035,
+          0.052
+        ],
+        "bevelRadius": 0.009,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rim.2.component",
+      "key": "shield.rim.2.component",
+      "feature": "shield.rim.2.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rim.2",
+      "key": "shield.rim.2",
+      "name": "rim_2",
+      "parent": "shield.grip-origin",
+      "component": "shield.rim.2.component",
+      "transform": {
+        "translation": [
+          0.355,
+          0.35,
+          0.13
+        ],
+        "rotationRad": [
+          0,
+          0,
+          2.2655346029915995
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rim.3.feature",
+      "key": "shield.rim.3.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.5840000000000001,
+          0.035,
+          0.052
+        ],
+        "bevelRadius": 0.009,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rim.3.component",
+      "key": "shield.rim.3.component",
+      "feature": "shield.rim.3.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rim.3",
+      "key": "shield.rim.3",
+      "name": "rim_3",
+      "parent": "shield.grip-origin",
+      "component": "shield.rim.3.component",
+      "transform": {
+        "translation": [
+          0,
+          0.44,
+          0.13
+        ],
+        "rotationRad": [
+          0,
+          0,
+          3.141592653589793
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rim.4.feature",
+      "key": "shield.rim.4.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.2583074902771996,
+          0.035,
+          0.052
+        ],
+        "bevelRadius": 0.009,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rim.4.component",
+      "key": "shield.rim.4.component",
+      "feature": "shield.rim.4.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rim.4",
+      "key": "shield.rim.4",
+      "name": "rim_4",
+      "parent": "shield.grip-origin",
+      "component": "shield.rim.4.component",
+      "transform": {
+        "translation": [
+          -0.355,
+          0.35,
+          0.13
+        ],
+        "rotationRad": [
+          0,
+          0,
+          -2.2655346029915995
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rim.5.feature",
+      "key": "shield.rim.5.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.4731102314577124,
+          0.035,
+          0.052
+        ],
+        "bevelRadius": 0.009,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rim.5.component",
+      "key": "shield.rim.5.component",
+      "feature": "shield.rim.5.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rim.5",
+      "key": "shield.rim.5",
+      "name": "rim_5",
+      "parent": "shield.grip-origin",
+      "component": "shield.rim.5.component",
+      "transform": {
+        "translation": [
+          -0.385,
+          0.04000000000000001,
+          0.13
+        ],
+        "rotationRad": [
+          0,
+          0,
+          -1.3690339824746096
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rim.6.feature",
+      "key": "shield.rim.6.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.5048326112068524,
+          0.035,
+          0.052
+        ],
+        "bevelRadius": 0.009,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rim.6.component",
+      "key": "shield.rim.6.component",
+      "feature": "shield.rim.6.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rim.6",
+      "key": "shield.rim.6",
+      "name": "rim_6",
+      "parent": "shield.grip-origin",
+      "component": "shield.rim.6.component",
+      "transform": {
+        "translation": [
+          -0.17,
+          -0.35,
+          0.13
+        ],
+        "rotationRad": [
+          0,
+          0,
+          -0.7853981633974483
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.copper",
+      "key": "finish.copper",
+      "baseColor": "#BA895F",
+      "metallic": 1,
+      "roughness": 0.38,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rivet.left.000.feature",
+      "key": "shield.rivet.left.000.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.013,
+        "height": 0.013,
+        "radialSegments": 12,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rivet.left.000.component",
+      "key": "shield.rivet.left.000.component",
+      "feature": "shield.rivet.left.000.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rivet.left.000",
+      "key": "shield.rivet.left.000",
+      "name": "rivet_left_000",
+      "parent": "shield.grip-origin",
+      "component": "shield.rivet.left.000.component",
+      "transform": {
+        "translation": [
+          0.393,
+          0.235,
+          0.162
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "shield.rivet.right.000",
+      "key": "shield.rivet.right.000",
+      "source": "shield.rivet.left.000",
+      "pattern": {
+        "type": "mirror",
+        "axis": "x",
+        "offset": 0,
+        "parent": "shield.grip-origin"
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rivet.left.001.feature",
+      "key": "shield.rivet.left.001.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.013,
+        "height": 0.013,
+        "radialSegments": 12,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rivet.left.001.component",
+      "key": "shield.rivet.left.001.component",
+      "feature": "shield.rivet.left.001.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rivet.left.001",
+      "key": "shield.rivet.left.001",
+      "name": "rivet_left_001",
+      "parent": "shield.grip-origin",
+      "component": "shield.rivet.left.001.component",
+      "transform": {
+        "translation": [
+          0.31,
+          -0.17,
+          0.162
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "shield.rivet.right.001",
+      "key": "shield.rivet.right.001",
+      "source": "shield.rivet.left.001",
+      "pattern": {
+        "type": "mirror",
+        "axis": "x",
+        "offset": 0,
+        "parent": "shield.grip-origin"
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rivet.top.000.feature",
+      "key": "shield.rivet.top.000.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.013,
+        "height": 0.013,
+        "radialSegments": 12,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rivet.top.000.component",
+      "key": "shield.rivet.top.000.component",
+      "feature": "shield.rivet.top.000.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rivet.top.000",
+      "key": "shield.rivet.top.000",
+      "name": "rivet_top_000",
+      "parent": "shield.grip-origin",
+      "component": "shield.rivet.top.000.component",
+      "transform": {
+        "translation": [
+          -0.22,
+          0.434,
+          0.162
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "shield.rivet.top",
+      "key": "shield.rivet.top",
+      "source": "shield.rivet.top.000",
+      "pattern": {
+        "type": "linear",
+        "count": 3,
+        "step": [
+          0.22,
+          0,
+          0
+        ],
+        "parent": "shield.grip-origin"
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.rivet.bottom.feature",
+      "key": "shield.rivet.bottom.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.013,
+        "height": 0.013,
+        "radialSegments": 12,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.rivet.bottom.component",
+      "key": "shield.rivet.bottom.component",
+      "feature": "shield.rivet.bottom.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.rivet.bottom",
+      "key": "shield.rivet.bottom",
+      "name": "rivet_bottom",
+      "parent": "shield.grip-origin",
+      "component": "shield.rivet.bottom.component",
+      "transform": {
+        "translation": [
+          0,
+          -0.486,
+          0.162
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.steel",
+      "key": "finish.steel",
+      "baseColor": "#9EADB5",
+      "metallic": 1,
+      "roughness": 0.32,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.boss.feature",
+      "key": "shield.boss.feature",
+      "feature": {
+        "type": "primitive.ellipsoid",
+        "radii": [
+          0.127,
+          0.127,
+          0.058
+        ],
+        "widthSegments": 24,
+        "heightSegments": 12
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.boss.component",
+      "key": "shield.boss.component",
+      "feature": "shield.boss.feature",
+      "appearance": "finish.steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.boss",
+      "key": "shield.boss",
+      "name": "boss",
+      "parent": "shield.grip-origin",
+      "component": "shield.boss.component",
+      "transform": {
+        "translation": [
+          0,
+          0.022,
+          0.144
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.boss.rim.feature",
+      "key": "shield.boss.rim.feature",
+      "feature": {
+        "type": "primitive.hollow-cylinder",
+        "outerRadius": 0.146,
+        "innerRadius": 0.123,
+        "height": 0.021,
+        "radialSegments": 20,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.boss.rim.component",
+      "key": "shield.boss.rim.component",
+      "feature": "shield.boss.rim.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.boss.rim",
+      "key": "shield.boss.rim",
+      "name": "boss_rim",
+      "parent": "shield.grip-origin",
+      "component": "shield.boss.rim.component",
+      "transform": {
+        "translation": [
+          0,
+          0.022,
+          0.141
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.seal.feature",
+      "key": "shield.seal.feature",
+      "feature": {
+        "type": "profile.extrude",
+        "profile": [
+          [
+            0,
+            -0.06
+          ],
+          [
+            0.031,
+            0
+          ],
+          [
+            0,
+            0.074
+          ],
+          [
+            -0.031,
+            0
+          ]
+        ],
+        "depth": 0.007,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.seal.component",
+      "key": "shield.seal.component",
+      "feature": "shield.seal.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.seal",
+      "key": "shield.seal",
+      "name": "seal",
+      "parent": "shield.grip-origin",
+      "component": "shield.seal.component",
+      "transform": {
+        "translation": [
+          0,
+          0.022,
+          0.202
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.leather",
+      "key": "finish.leather",
+      "baseColor": "#392B25",
+      "metallic": 0,
+      "roughness": 0.86,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.back.loop.feature",
+      "key": "shield.back.loop.feature",
+      "feature": {
+        "type": "primitive.hollow-cylinder",
+        "outerRadius": 0.093,
+        "innerRadius": 0.068,
+        "height": 0.034,
+        "radialSegments": 20,
+        "axis": "x"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.back.loop.component",
+      "key": "shield.back.loop.component",
+      "feature": "shield.back.loop.feature",
+      "appearance": "finish.leather"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.back.loop",
+      "key": "shield.back.loop",
+      "name": "back_loop",
+      "parent": "shield.grip-origin",
+      "component": "shield.back.loop.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "shield.grip.feature",
+      "key": "shield.grip.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.037,
+        "height": 0.19,
+        "radialSegments": 20,
+        "axis": "x"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "shield.grip.component",
+      "key": "shield.grip.component",
+      "feature": "shield.grip.feature",
+      "appearance": "finish.leather"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "shield.grip",
+      "key": "shield.grip",
+      "name": "grip",
+      "parent": "shield.grip-origin",
+      "component": "shield.grip.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "budget": {
+    "maxBytes": 2097152,
+    "maxNodes": 120,
+    "maxMeshes": 100,
+    "maxVertices": 8000,
+    "maxTriangles": 8000,
+    "maxMaterials": 12,
+    "maxOperations": 250,
+    "maxGeneratedInstances": 120
+  }
+}

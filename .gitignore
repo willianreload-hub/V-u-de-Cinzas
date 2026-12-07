@@ -1,0 +1,11 @@
+# GDSkills agent vision scratch (do not commit)
+.gdskills/
+
+# Godot editor/import cache and locally generated builds/QA captures
+.godot/
+build/
+
+# Operating-system/editor scratch
+.DS_Store
+Thumbs.db
+*.tmp

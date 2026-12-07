@@ -1,0 +1,1125 @@
+{
+  "schema": "modeling.program",
+  "schemaVersion": 1,
+  "kind": "model.create",
+  "intent": "Véu de Cinzas: original bow, hand grip at origin",
+  "units": {
+    "length": "m",
+    "angle": "rad",
+    "time": "s"
+  },
+  "coordinateSystem": {
+    "handedness": "right",
+    "upAxis": "y",
+    "forwardAxis": "z"
+  },
+  "spatialEnvelope": {
+    "min": [
+      -0.352,
+      -0.058,
+      -0.96
+    ],
+    "max": [
+      0.1775,
+      0.058,
+      0.96
+    ],
+    "tolerance": 0.012
+  },
+  "requires": [
+    "modeling.feature.axis",
+    "modeling.feature.beveled-box",
+    "modeling.feature.cylinder",
+    "modeling.feature.hollow-cylinder",
+    "modeling.feature.loft",
+    "modeling.pattern.linear",
+    "modeling.pattern.mirror",
+    "modeling.scene",
+    "modeling.spatial-envelope"
+  ],
+  "parameters": [],
+  "operations": [
+    {
+      "op": "occurrence.define",
+      "opKey": "bow.grip-origin",
+      "key": "bow.grip-origin",
+      "name": "BowGripRoot",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.wood",
+      "key": "finish.wood",
+      "baseColor": "#63452F",
+      "metallic": 0,
+      "roughness": 0.74,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "bow.limbs.feature",
+      "key": "bow.limbs.feature",
+      "feature": {
+        "type": "profile.loft",
+        "sections": [
+          {
+            "offset": -0.96,
+            "profile": [
+              [
+                -0.34900000000000003,
+                -0.018
+              ],
+              [
+                -0.331,
+                -0.018
+              ],
+              [
+                -0.331,
+                0.018
+              ],
+              [
+                -0.34900000000000003,
+                0.018
+              ]
+            ]
+          },
+          {
+            "offset": -0.84,
+            "profile": [
+              [
+                -0.219,
+                -0.029
+              ],
+              [
+                -0.18100000000000002,
+                -0.029
+              ],
+              [
+                -0.18100000000000002,
+                0.029
+              ],
+              [
+                -0.219,
+                0.029
+              ]
+            ]
+          },
+          {
+            "offset": -0.67,
+            "profile": [
+              [
+                0.021,
+                -0.036
+              ],
+              [
+                0.079,
+                -0.036
+              ],
+              [
+                0.079,
+                0.036
+              ],
+              [
+                0.021,
+                0.036
+              ]
+            ]
+          },
+          {
+            "offset": -0.46,
+            "profile": [
+              [
+                0.11000000000000001,
+                -0.039
+              ],
+              [
+                0.17,
+                -0.039
+              ],
+              [
+                0.17,
+                0.039
+              ],
+              [
+                0.11000000000000001,
+                0.039
+              ]
+            ]
+          },
+          {
+            "offset": -0.26,
+            "profile": [
+              [
+                0.053000000000000005,
+                -0.041
+              ],
+              [
+                0.107,
+                -0.041
+              ],
+              [
+                0.107,
+                0.041
+              ],
+              [
+                0.053000000000000005,
+                0.041
+              ]
+            ]
+          },
+          {
+            "offset": -0.1,
+            "profile": [
+              [
+                -0.026,
+                -0.041
+              ],
+              [
+                0.026,
+                -0.041
+              ],
+              [
+                0.026,
+                0.041
+              ],
+              [
+                -0.026,
+                0.041
+              ]
+            ]
+          },
+          {
+            "offset": 0.1,
+            "profile": [
+              [
+                -0.026,
+                -0.041
+              ],
+              [
+                0.026,
+                -0.041
+              ],
+              [
+                0.026,
+                0.041
+              ],
+              [
+                -0.026,
+                0.041
+              ]
+            ]
+          },
+          {
+            "offset": 0.26,
+            "profile": [
+              [
+                0.053000000000000005,
+                -0.041
+              ],
+              [
+                0.107,
+                -0.041
+              ],
+              [
+                0.107,
+                0.041
+              ],
+              [
+                0.053000000000000005,
+                0.041
+              ]
+            ]
+          },
+          {
+            "offset": 0.46,
+            "profile": [
+              [
+                0.11000000000000001,
+                -0.039
+              ],
+              [
+                0.17,
+                -0.039
+              ],
+              [
+                0.17,
+                0.039
+              ],
+              [
+                0.11000000000000001,
+                0.039
+              ]
+            ]
+          },
+          {
+            "offset": 0.67,
+            "profile": [
+              [
+                0.021,
+                -0.036
+              ],
+              [
+                0.079,
+                -0.036
+              ],
+              [
+                0.079,
+                0.036
+              ],
+              [
+                0.021,
+                0.036
+              ]
+            ]
+          },
+          {
+            "offset": 0.84,
+            "profile": [
+              [
+                -0.219,
+                -0.029
+              ],
+              [
+                -0.18100000000000002,
+                -0.029
+              ],
+              [
+                -0.18100000000000002,
+                0.029
+              ],
+              [
+                -0.219,
+                0.029
+              ]
+            ]
+          },
+          {
+            "offset": 0.96,
+            "profile": [
+              [
+                -0.34900000000000003,
+                -0.018
+              ],
+              [
+                -0.331,
+                -0.018
+              ],
+              [
+                -0.331,
+                0.018
+              ],
+              [
+                -0.34900000000000003,
+                0.018
+              ]
+            ]
+          }
+        ],
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "bow.limbs.component",
+      "key": "bow.limbs.component",
+      "feature": "bow.limbs.feature",
+      "appearance": "finish.wood"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "bow.limbs",
+      "key": "bow.limbs",
+      "name": "limbs",
+      "parent": "bow.grip-origin",
+      "component": "bow.limbs.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.wood-light",
+      "key": "finish.wood-light",
+      "baseColor": "#96724A",
+      "metallic": 0,
+      "roughness": 0.7,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "bow.limbs.laminate.feature",
+      "key": "bow.limbs.laminate.feature",
+      "feature": {
+        "type": "profile.loft",
+        "sections": [
+          {
+            "offset": -0.96,
+            "profile": [
+              [
+                -0.34495000000000003,
+                0.016999999999999998
+              ],
+              [
+                -0.33505,
+                0.016999999999999998
+              ],
+              [
+                -0.33505,
+                0.022
+              ],
+              [
+                -0.34495000000000003,
+                0.022
+              ]
+            ]
+          },
+          {
+            "offset": -0.84,
+            "profile": [
+              [
+                -0.21045000000000003,
+                0.028
+              ],
+              [
+                -0.18955,
+                0.028
+              ],
+              [
+                -0.18955,
+                0.033
+              ],
+              [
+                -0.21045000000000003,
+                0.033
+              ]
+            ]
+          },
+          {
+            "offset": -0.67,
+            "profile": [
+              [
+                0.03405,
+                0.034999999999999996
+              ],
+              [
+                0.06595000000000001,
+                0.034999999999999996
+              ],
+              [
+                0.06595000000000001,
+                0.039999999999999994
+              ],
+              [
+                0.03405,
+                0.039999999999999994
+              ]
+            ]
+          },
+          {
+            "offset": -0.46,
+            "profile": [
+              [
+                0.12350000000000001,
+                0.038
+              ],
+              [
+                0.15650000000000003,
+                0.038
+              ],
+              [
+                0.15650000000000003,
+                0.043
+              ],
+              [
+                0.12350000000000001,
+                0.043
+              ]
+            ]
+          },
+          {
+            "offset": -0.26,
+            "profile": [
+              [
+                0.06515,
+                0.04
+              ],
+              [
+                0.09485,
+                0.04
+              ],
+              [
+                0.09485,
+                0.045
+              ],
+              [
+                0.06515,
+                0.045
+              ]
+            ]
+          },
+          {
+            "offset": -0.1,
+            "profile": [
+              [
+                -0.0143,
+                0.04
+              ],
+              [
+                0.0143,
+                0.04
+              ],
+              [
+                0.0143,
+                0.045
+              ],
+              [
+                -0.0143,
+                0.045
+              ]
+            ]
+          },
+          {
+            "offset": 0.1,
+            "profile": [
+              [
+                -0.0143,
+                0.04
+              ],
+              [
+                0.0143,
+                0.04
+              ],
+              [
+                0.0143,
+                0.045
+              ],
+              [
+                -0.0143,
+                0.045
+              ]
+            ]
+          },
+          {
+            "offset": 0.26,
+            "profile": [
+              [
+                0.06515,
+                0.04
+              ],
+              [
+                0.09485,
+                0.04
+              ],
+              [
+                0.09485,
+                0.045
+              ],
+              [
+                0.06515,
+                0.045
+              ]
+            ]
+          },
+          {
+            "offset": 0.46,
+            "profile": [
+              [
+                0.12350000000000001,
+                0.038
+              ],
+              [
+                0.15650000000000003,
+                0.038
+              ],
+              [
+                0.15650000000000003,
+                0.043
+              ],
+              [
+                0.12350000000000001,
+                0.043
+              ]
+            ]
+          },
+          {
+            "offset": 0.67,
+            "profile": [
+              [
+                0.03405,
+                0.034999999999999996
+              ],
+              [
+                0.06595000000000001,
+                0.034999999999999996
+              ],
+              [
+                0.06595000000000001,
+                0.039999999999999994
+              ],
+              [
+                0.03405,
+                0.039999999999999994
+              ]
+            ]
+          },
+          {
+            "offset": 0.84,
+            "profile": [
+              [
+                -0.21045000000000003,
+                0.028
+              ],
+              [
+                -0.18955,
+                0.028
+              ],
+              [
+                -0.18955,
+                0.033
+              ],
+              [
+                -0.21045000000000003,
+                0.033
+              ]
+            ]
+          },
+          {
+            "offset": 0.96,
+            "profile": [
+              [
+                -0.34495000000000003,
+                0.016999999999999998
+              ],
+              [
+                -0.33505,
+                0.016999999999999998
+              ],
+              [
+                -0.33505,
+                0.022
+              ],
+              [
+                -0.34495000000000003,
+                0.022
+              ]
+            ]
+          }
+        ],
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "bow.limbs.laminate.component",
+      "key": "bow.limbs.laminate.component",
+      "feature": "bow.limbs.laminate.feature",
+      "appearance": "finish.wood-light"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "bow.limbs.laminate",
+      "key": "bow.limbs.laminate",
+      "name": "limbs_laminate",
+      "parent": "bow.grip-origin",
+      "component": "bow.limbs.laminate.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.leather",
+      "key": "finish.leather",
+      "baseColor": "#392B25",
+      "metallic": 0,
+      "roughness": 0.86,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "bow.grip.feature",
+      "key": "bow.grip.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.053,
+        "height": 0.252,
+        "radialSegments": 20,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "bow.grip.component",
+      "key": "bow.grip.component",
+      "feature": "bow.grip.feature",
+      "appearance": "finish.leather"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "bow.grip",
+      "key": "bow.grip",
+      "name": "grip",
+      "parent": "bow.grip-origin",
+      "component": "bow.grip.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "bow.grip.wrap.000.feature",
+      "key": "bow.grip.wrap.000.feature",
+      "feature": {
+        "type": "primitive.hollow-cylinder",
+        "outerRadius": 0.058,
+        "innerRadius": 0.05,
+        "height": 0.008,
+        "radialSegments": 20,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "bow.grip.wrap.000.component",
+      "key": "bow.grip.wrap.000.component",
+      "feature": "bow.grip.wrap.000.feature",
+      "appearance": "finish.leather"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "bow.grip.wrap.000",
+      "key": "bow.grip.wrap.000",
+      "name": "grip_wrap_000",
+      "parent": "bow.grip-origin",
+      "component": "bow.grip.wrap.000.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          -0.104
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "bow.grip.wrap",
+      "key": "bow.grip.wrap",
+      "source": "bow.grip.wrap.000",
+      "pattern": {
+        "type": "linear",
+        "count": 10,
+        "step": [
+          0,
+          0,
+          0.023
+        ],
+        "parent": "bow.grip-origin"
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.copper",
+      "key": "finish.copper",
+      "baseColor": "#BA895F",
+      "metallic": 1,
+      "roughness": 0.38,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "bow.grip.collar.top.feature",
+      "key": "bow.grip.collar.top.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.057,
+        "height": 0.019,
+        "radialSegments": 16,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "bow.grip.collar.top.component",
+      "key": "bow.grip.collar.top.component",
+      "feature": "bow.grip.collar.top.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "bow.grip.collar.top",
+      "key": "bow.grip.collar.top",
+      "name": "grip_collar_top",
+      "parent": "bow.grip-origin",
+      "component": "bow.grip.collar.top.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0.128
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "bow.grip.collar.bottom",
+      "key": "bow.grip.collar.bottom",
+      "source": "bow.grip.collar.top",
+      "pattern": {
+        "type": "mirror",
+        "axis": "z",
+        "offset": 0,
+        "parent": "bow.grip-origin"
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "bow.ferrule.top.feature",
+      "key": "bow.ferrule.top.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.075,
+          0.09,
+          0.035
+        ],
+        "bevelRadius": 0.009,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "bow.ferrule.top.component",
+      "key": "bow.ferrule.top.component",
+      "feature": "bow.ferrule.top.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "bow.ferrule.top",
+      "key": "bow.ferrule.top",
+      "name": "ferrule_top",
+      "parent": "bow.grip-origin",
+      "component": "bow.ferrule.top.component",
+      "transform": {
+        "translation": [
+          0.14,
+          0,
+          0.46
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "bow.ferrule.bottom",
+      "key": "bow.ferrule.bottom",
+      "source": "bow.ferrule.top",
+      "pattern": {
+        "type": "mirror",
+        "axis": "z",
+        "offset": 0,
+        "parent": "bow.grip-origin"
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.dark-steel",
+      "key": "finish.dark-steel",
+      "baseColor": "#34434D",
+      "metallic": 1,
+      "roughness": 0.48,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "bow.tip.top.feature",
+      "key": "bow.tip.top.feature",
+      "feature": {
+        "type": "profile.loft",
+        "sections": [
+          {
+            "offset": 0.855,
+            "profile": [
+              [
+                -0.238,
+                -0.029
+              ],
+              [
+                -0.197,
+                -0.029
+              ],
+              [
+                -0.197,
+                0.029
+              ],
+              [
+                -0.238,
+                0.029
+              ]
+            ]
+          },
+          {
+            "offset": 0.96,
+            "profile": [
+              [
+                -0.35200000000000004,
+                -0.022
+              ],
+              [
+                -0.328,
+                -0.022
+              ],
+              [
+                -0.328,
+                0.022
+              ],
+              [
+                -0.35200000000000004,
+                0.022
+              ]
+            ]
+          }
+        ],
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "bow.tip.top.component",
+      "key": "bow.tip.top.component",
+      "feature": "bow.tip.top.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "bow.tip.top",
+      "key": "bow.tip.top",
+      "name": "tip_top",
+      "parent": "bow.grip-origin",
+      "component": "bow.tip.top.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "bow.tip.bottom",
+      "key": "bow.tip.bottom",
+      "source": "bow.tip.top",
+      "pattern": {
+        "type": "mirror",
+        "axis": "z",
+        "offset": 0,
+        "parent": "bow.grip-origin"
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.cord",
+      "key": "finish.cord",
+      "baseColor": "#CBBDA1",
+      "metallic": 0,
+      "roughness": 0.92,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "bow.string.feature",
+      "key": "bow.string.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.004,
+        "height": 1.92,
+        "radialSegments": 8,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "bow.string.component",
+      "key": "bow.string.component",
+      "feature": "bow.string.feature",
+      "appearance": "finish.cord"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "bow.string",
+      "key": "bow.string",
+      "name": "string",
+      "parent": "bow.grip-origin",
+      "component": "bow.string.component",
+      "transform": {
+        "translation": [
+          -0.34,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "bow.string.serving.feature",
+      "key": "bow.string.serving.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.005,
+        "height": 0.1,
+        "radialSegments": 8,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "bow.string.serving.component",
+      "key": "bow.string.serving.component",
+      "feature": "bow.string.serving.feature",
+      "appearance": "finish.leather"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "bow.string.serving",
+      "key": "bow.string.serving",
+      "name": "string_serving",
+      "parent": "bow.grip-origin",
+      "component": "bow.string.serving.component",
+      "transform": {
+        "translation": [
+          -0.34,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "budget": {
+    "maxBytes": 2097152,
+    "maxNodes": 120,
+    "maxMeshes": 100,
+    "maxVertices": 8000,
+    "maxTriangles": 8000,
+    "maxMaterials": 12,
+    "maxOperations": 250,
+    "maxGeneratedInstances": 120
+  }
+}

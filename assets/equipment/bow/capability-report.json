@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "profile": "qoder-glb-safe",
+  "status": "complete",
+  "capabilities": [
+    {
+      "id": "artifact.glb.create",
+      "status": "implemented",
+      "evidence": [
+        "revision:1"
+      ]
+    },
+    {
+      "id": "transaction.dry-run",
+      "status": "implemented",
+      "evidence": [
+        "lifecycle:createModelBundle"
+      ]
+    },
+    {
+      "id": "transaction.expected-state",
+      "status": "implemented",
+      "evidence": [
+        "state:sha256:2ed77a248871756d8768c39ae041a67b5f4f91017aa43092f78a676bb94f4f5f"
+      ]
+    },
+    {
+      "id": "project.sidecar",
+      "status": "implemented",
+      "evidence": [
+        "revision:1"
+      ]
+    },
+    {
+      "id": "validation.khronos",
+      "status": "implemented",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    },
+    {
+      "id": "validation.spatial-envelope",
+      "status": "implemented",
+      "evidence": [
+        "preflight:world-bounds"
+      ]
+    },
+    {
+      "id": "geometry.profile.loft",
+      "status": "implemented",
+      "evidence": [
+        "feature:bow.limbs.feature",
+        "feature:bow.limbs.laminate.feature",
+        "feature:bow.tip.top.feature"
+      ]
+    },
+    {
+      "id": "geometry.axis",
+      "status": "implemented",
+      "evidence": [
+        "feature:bow.limbs.feature:z",
+        "feature:bow.limbs.laminate.feature:z",
+        "feature:bow.grip.feature:z",
+        "feature:bow.grip.wrap.000.feature:z",
+        "feature:bow.grip.collar.top.feature:z",
+        "feature:bow.tip.top.feature:z",
+        "feature:bow.string.feature:z",
+        "feature:bow.string.serving.feature:z"
+      ]
+    },
+    {
+      "id": "node.hierarchy.create",
+      "status": "implemented",
+      "evidence": [
+        "occurrence:bow.limbs",
+        "occurrence:bow.limbs.laminate",
+        "occurrence:bow.grip",
+        "occurrence:bow.grip.wrap.000",
+        "occurrence:bow.grip.collar.top",
+        "occurrence:bow.ferrule.top",
+        "occurrence:bow.tip.top",
+        "occurrence:bow.string",
+        "occurrence:bow.string.serving"
+      ]
+    },
+    {
+      "id": "geometry.primitive.cylinder",
+      "status": "implemented",
+      "evidence": [
+        "feature:bow.grip.feature",
+        "feature:bow.grip.collar.top.feature",
+        "feature:bow.string.feature",
+        "feature:bow.string.serving.feature"
+      ]
+    },
+    {
+      "id": "geometry.primitive.hollow-cylinder",
+      "status": "implemented",
+      "evidence": [
+        "feature:bow.grip.wrap.000.feature"
+      ]
+    },
+    {
+      "id": "pattern.linear",
+      "status": "implemented",
+      "evidence": [
+        "pattern:bow.grip.wrap"
+      ]
+    },
+    {
+      "id": "pattern.mirror",
+      "status": "implemented",
+      "evidence": [
+        "pattern:bow.grip.collar.bottom",
+        "pattern:bow.ferrule.bottom",
+        "pattern:bow.tip.bottom"
+      ]
+    },
+    {
+      "id": "geometry.primitive.beveled-box",
+      "status": "implemented",
+      "evidence": [
+        "feature:bow.ferrule.top.feature"
+      ]
+    },
+    {
+      "id": "geometry.edit",
+      "status": "unsupported",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    },
+    {
+      "id": "animation.edit",
+      "status": "unsupported",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    },
+    {
+      "id": "texture.import",
+      "status": "unsupported",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    }
+  ]
+}

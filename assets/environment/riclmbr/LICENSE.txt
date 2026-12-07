@@ -1,0 +1,7 @@
+CC0 1.0 Universal (Public Domain Dedication)
+
+To the extent possible under law, the author has waived all copyright and related or neighboring rights
+to the "Low Poly Stylized Trees Pack". You can copy, modify, distribute and use the models and textures,
+even for commercial purposes, all without asking permission. Credit is appreciated but not required.
+
+https://creativecommons.org/publicdomain/zero/1.0/

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dklg7rmfhilog"
+path="res://.godot/imported/orin.dialogue-05fcdd60ad1cd418024eccc8e9d8fc87.tres"
+
+[deps]
+
+source_file="res://features/dialogue/npcs/orin.dialogue"
+dest_files=["res://.godot/imported/orin.dialogue-05fcdd60ad1cd418024eccc8e9d8fc87.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "profile": "qoder-glb-safe",
+  "status": "complete",
+  "capabilities": [
+    {
+      "id": "artifact.glb.create",
+      "status": "implemented",
+      "evidence": [
+        "revision:1"
+      ]
+    },
+    {
+      "id": "transaction.dry-run",
+      "status": "implemented",
+      "evidence": [
+        "lifecycle:createModelBundle"
+      ]
+    },
+    {
+      "id": "transaction.expected-state",
+      "status": "implemented",
+      "evidence": [
+        "state:sha256:aebd55da494fe8c2b4da9f537dff22acc1e2c9349e34853aa597990bdd554821"
+      ]
+    },
+    {
+      "id": "project.sidecar",
+      "status": "implemented",
+      "evidence": [
+        "revision:1"
+      ]
+    },
+    {
+      "id": "validation.khronos",
+      "status": "implemented",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    },
+    {
+      "id": "validation.spatial-envelope",
+      "status": "implemented",
+      "evidence": [
+        "preflight:world-bounds"
+      ]
+    },
+    {
+      "id": "geometry.profile.extrude",
+      "status": "implemented",
+      "evidence": [
+        "feature:shield.body.feature",
+        "feature:shield.seal.feature"
+      ]
+    },
+    {
+      "id": "geometry.axis",
+      "status": "implemented",
+      "evidence": [
+        "feature:shield.body.feature:z",
+        "feature:shield.rivet.left.000.feature:z",
+        "feature:shield.rivet.left.001.feature:z",
+        "feature:shield.rivet.top.000.feature:z",
+        "feature:shield.rivet.bottom.feature:z",
+        "feature:shield.boss.rim.feature:z",
+        "feature:shield.seal.feature:z",
+        "feature:shield.back.loop.feature:x",
+        "feature:shield.grip.feature:x"
+      ]
+    },
+    {
+      "id": "node.hierarchy.create",
+      "status": "implemented",
+      "evidence": [
+        "occurrence:shield.body",
+        "occurrence:shield.plank.center",
+        "occurrence:shield.plank.left",
+        "occurrence:shield.plank.outer.left",
+        "occurrence:shield.rim.0",
+        "occurrence:shield.rim.1",
+        "occurrence:shield.rim.2",
+        "occurrence:shield.rim.3",
+        "occurrence:shield.rim.4",
+        "occurrence:shield.rim.5",
+        "occurrence:shield.rim.6",
+        "occurrence:shield.rivet.left.000",
+        "occurrence:shield.rivet.left.001",
+        "occurrence:shield.rivet.top.000",
+        "occurrence:shield.rivet.bottom",
+        "occurrence:shield.boss",
+        "occurrence:shield.boss.rim",
+        "occurrence:shield.seal",
+        "occurrence:shield.back.loop",
+        "occurrence:shield.grip"
+      ]
+    },
+    {
+      "id": "geometry.primitive.beveled-box",
+      "status": "implemented",
+      "evidence": [
+        "feature:shield.plank.center.feature",
+        "feature:shield.plank.left.feature",
+        "feature:shield.plank.outer.left.feature",
+        "feature:shield.rim.0.feature",
+        "feature:shield.rim.1.feature",
+        "feature:shield.rim.2.feature",
+        "feature:shield.rim.3.feature",
+        "feature:shield.rim.4.feature",
+        "feature:shield.rim.5.feature",
+        "feature:shield.rim.6.feature"
+      ]
+    },
+    {
+      "id": "pattern.mirror",
+      "status": "implemented",
+      "evidence": [
+        "pattern:shield.plank.right",
+        "pattern:shield.plank.outer.right",
+        "pattern:shield.rivet.right.000",
+        "pattern:shield.rivet.right.001"
+      ]
+    },
+    {
+      "id": "geometry.primitive.cylinder",
+      "status": "implemented",
+      "evidence": [
+        "feature:shield.rivet.left.000.feature",
+        "feature:shield.rivet.left.001.feature",
+        "feature:shield.rivet.top.000.feature",
+        "feature:shield.rivet.bottom.feature",
+        "feature:shield.grip.feature"
+      ]
+    },
+    {
+      "id": "pattern.linear",
+      "status": "implemented",
+      "evidence": [
+        "pattern:shield.rivet.top"
+      ]
+    },
+    {
+      "id": "geometry.primitive.ellipsoid",
+      "status": "implemented",
+      "evidence": [
+        "feature:shield.boss.feature"
+      ]
+    },
+    {
+      "id": "geometry.primitive.hollow-cylinder",
+      "status": "implemented",
+      "evidence": [
+        "feature:shield.boss.rim.feature",
+        "feature:shield.back.loop.feature"
+      ]
+    },
+    {
+      "id": "geometry.edit",
+      "status": "unsupported",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    },
+    {
+      "id": "animation.edit",
+      "status": "unsupported",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    },
+    {
+      "id": "texture.import",
+      "status": "unsupported",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    }
+  ]
+}

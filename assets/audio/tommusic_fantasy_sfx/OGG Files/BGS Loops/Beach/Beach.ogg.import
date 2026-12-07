@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dcewqk8o7s26g"
+path="res://.godot/imported/Beach.ogg-ecc97c3b7c405248e300ae9eec8a8478.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/tommusic_fantasy_sfx/OGG Files/BGS Loops/Beach/Beach.ogg"
+dest_files=["res://.godot/imported/Beach.ogg-ecc97c3b7c405248e300ae9eec8a8478.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

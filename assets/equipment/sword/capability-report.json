@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "profile": "qoder-glb-safe",
+  "status": "complete",
+  "capabilities": [
+    {
+      "id": "artifact.glb.create",
+      "status": "implemented",
+      "evidence": [
+        "revision:1"
+      ]
+    },
+    {
+      "id": "transaction.dry-run",
+      "status": "implemented",
+      "evidence": [
+        "lifecycle:createModelBundle"
+      ]
+    },
+    {
+      "id": "transaction.expected-state",
+      "status": "implemented",
+      "evidence": [
+        "state:sha256:4137e36a2ba55a873c328a1349321772bb3621f35fd1bb36685173cd44c72641"
+      ]
+    },
+    {
+      "id": "project.sidecar",
+      "status": "implemented",
+      "evidence": [
+        "revision:1"
+      ]
+    },
+    {
+      "id": "validation.khronos",
+      "status": "implemented",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    },
+    {
+      "id": "validation.spatial-envelope",
+      "status": "implemented",
+      "evidence": [
+        "preflight:world-bounds"
+      ]
+    },
+    {
+      "id": "geometry.profile.loft",
+      "status": "implemented",
+      "evidence": [
+        "feature:sword.blade.feature"
+      ]
+    },
+    {
+      "id": "geometry.axis",
+      "status": "implemented",
+      "evidence": [
+        "feature:sword.blade.feature:y",
+        "feature:sword.blade.inlay.feature:z",
+        "feature:sword.blade.seal.feature:z",
+        "feature:sword.grip.feature:y",
+        "feature:sword.grip.wrap.000.feature:y",
+        "feature:sword.grip.collar.top.feature:y",
+        "feature:sword.grip.collar.bottom.feature:y",
+        "feature:sword.pommel.seal.feature:z"
+      ]
+    },
+    {
+      "id": "node.hierarchy.create",
+      "status": "implemented",
+      "evidence": [
+        "occurrence:sword.blade",
+        "occurrence:sword.blade.inlay",
+        "occurrence:sword.blade.seal",
+        "occurrence:sword.guard",
+        "occurrence:sword.guard.tip.left",
+        "occurrence:sword.guard.socket",
+        "occurrence:sword.grip",
+        "occurrence:sword.grip.wrap.000",
+        "occurrence:sword.grip.collar.top",
+        "occurrence:sword.grip.collar.bottom",
+        "occurrence:sword.pommel",
+        "occurrence:sword.pommel.seal"
+      ]
+    },
+    {
+      "id": "geometry.profile.extrude",
+      "status": "implemented",
+      "evidence": [
+        "feature:sword.blade.inlay.feature",
+        "feature:sword.blade.seal.feature"
+      ]
+    },
+    {
+      "id": "geometry.primitive.beveled-box",
+      "status": "implemented",
+      "evidence": [
+        "feature:sword.guard.feature",
+        "feature:sword.guard.tip.left.feature",
+        "feature:sword.guard.socket.feature"
+      ]
+    },
+    {
+      "id": "pattern.mirror",
+      "status": "implemented",
+      "evidence": [
+        "pattern:sword.guard.tip.right"
+      ]
+    },
+    {
+      "id": "geometry.primitive.cylinder",
+      "status": "implemented",
+      "evidence": [
+        "feature:sword.grip.feature",
+        "feature:sword.grip.collar.top.feature",
+        "feature:sword.grip.collar.bottom.feature",
+        "feature:sword.pommel.seal.feature"
+      ]
+    },
+    {
+      "id": "geometry.primitive.hollow-cylinder",
+      "status": "implemented",
+      "evidence": [
+        "feature:sword.grip.wrap.000.feature"
+      ]
+    },
+    {
+      "id": "pattern.linear",
+      "status": "implemented",
+      "evidence": [
+        "pattern:sword.grip.wrap"
+      ]
+    },
+    {
+      "id": "geometry.primitive.ellipsoid",
+      "status": "implemented",
+      "evidence": [
+        "feature:sword.pommel.feature"
+      ]
+    },
+    {
+      "id": "geometry.edit",
+      "status": "unsupported",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    },
+    {
+      "id": "animation.edit",
+      "status": "unsupported",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    },
+    {
+      "id": "texture.import",
+      "status": "unsupported",
+      "evidence": [
+        "profile:qoder-glb-safe"
+      ]
+    }
+  ]
+}

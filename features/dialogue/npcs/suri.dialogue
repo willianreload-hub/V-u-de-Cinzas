@@ -1,0 +1,22 @@
+~ start
+Boticária Suri: O caldeirão canta baixo hoje. É bom sinal: a mistura ainda não decidiu explodir.
+- O que prepara?
+	=> remedies
+- Quero ver poções e elixires.
+	=> service
+- Deixo você trabalhar.
+	=> END
+
+~ remedies
+Boticária Suri: Poção mantém o viajante de pé; elixir muda o rumo de uma luta. Nenhum deles substitui prudência.
+- Vou olhar seus preparados.
+	=> service
+- Guardarei o conselho.
+	=> END
+
+~ service
+Boticária Suri: As prateleiras estão prontas. Escolha com calma — até uma boa cura tem seu preço.
+- Abrir as prateleiras. [#service=potions]
+	=> END
+- Ainda não.
+	=> END

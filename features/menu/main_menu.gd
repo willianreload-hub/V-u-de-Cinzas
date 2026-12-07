@@ -1,0 +1,429 @@
+extends Control
+
+signal play_requested
+
+const CATALOG: GameCatalog = preload("res://features/progression/game_catalog.tres")
+const GAME_SCENE: String = "res://features/world/main.tscn"
+const SETTINGS_PATH: String = "user://settings.cfg"
+
+@export var save_path: String = "user://campaign.save"
+
+var account: AccountState
+var slot_grid: GridContainer
+var enter_button: Button
+var message_label: Label
+var account_label: Label
+var creation_overlay: Control
+var name_edit: LineEdit
+var class_description: Label
+var creation_error: Label
+var class_buttons: Dictionary = {}
+var chosen_class: String = ""
+var presentation_buttons: Dictionary = {}
+var chosen_presentation: String = PlayerAppearanceCatalog.DEFAULT_PRESENTATION
+var delete_overlay: Control
+var delete_label: Label
+var delete_id: String = ""
+var settings_overlay: Control
+var fullscreen_toggle: CheckButton
+var volume_slider: HSlider
+
+func _ready() -> void:
+	theme = UIStyle.build_theme()
+	account = AccountState.new(CATALOG, save_path)
+	account.message.connect(_on_message)
+	account.load_account()
+	_build()
+	_build_creation()
+	_build_delete()
+	_build_settings()
+	_refresh()
+
+func _build() -> void:
+	var background: ColorRect = ColorRect.new()
+	background.color = UIStyle.INK
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side: String in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 52)
+	for side: String in ["top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 36)
+	add_child(margin)
+	var column: VBoxContainer = VBoxContainer.new()
+	margin.add_child(column)
+
+	var header: HBoxContainer = HBoxContainer.new()
+	column.add_child(header)
+	var titles: VBoxContainer = VBoxContainer.new()
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.add_child(UIStyle.label("VÉU DE CINZAS", 46, UIStyle.PAPER, true))
+	titles.add_child(UIStyle.label("Ashvale aguarda. Escolha quem atravessa o véu.", 19, UIStyle.MUTED))
+	header.add_child(titles)
+	var account_column: VBoxContainer = VBoxContainer.new()
+	account_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	account_label = UIStyle.label("Conta local", 17, UIStyle.COPPER)
+	account_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	account_column.add_child(account_label)
+	account_column.add_child(UIStyle.label("Perfil único · 4 personagens", 15, UIStyle.MUTED))
+	header.add_child(account_column)
+	column.add_child(UIStyle.separator())
+
+	var body: HBoxContainer = HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(body)
+	body.add_child(_build_modes())
+
+	var slot_panel: PanelContainer = PanelContainer.new()
+	slot_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(slot_panel)
+	var slot_column: VBoxContainer = VBoxContainer.new()
+	slot_panel.add_child(slot_column)
+	slot_column.add_child(UIStyle.label("JORNADA", 15, UIStyle.COPPER))
+	slot_column.add_child(UIStyle.label("Personagens", 34, UIStyle.PAPER, true))
+	slot_column.add_child(UIStyle.wrapped("Selecione um personagem para retomar a jornada ou crie um novo herói em um espaço livre.", UIStyle.MUTED))
+	slot_grid = GridContainer.new()
+	slot_grid.columns = 2
+	slot_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	slot_column.add_child(slot_grid)
+
+	var footer: HBoxContainer = HBoxContainer.new()
+	slot_column.add_child(footer)
+	message_label = UIStyle.label("Seu progresso é salvo ao entrar ou sair do mundo.", 16, UIStyle.MUTED)
+	message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(message_label)
+	enter_button = UIStyle.button("Entrar no Véu", _enter_game)
+	enter_button.custom_minimum_size.x = 220
+	footer.add_child(enter_button)
+
+	column.add_child(UIStyle.separator())
+	var hint: HBoxContainer = HBoxContainer.new()
+	column.add_child(hint)
+	var hint_label: Label = UIStyle.label("Single-player offline · progresso local", 15, UIStyle.MUTED)
+	hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.add_child(hint_label)
+	hint.add_child(UIStyle.label("v0.6.0", 15, UIStyle.MUTED))
+
+func _build_modes() -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.custom_minimum_size.x = 310
+	var column: VBoxContainer = VBoxContainer.new()
+	panel.add_child(column)
+	column.add_child(UIStyle.label("MODO DE JOGO", 15, UIStyle.COPPER))
+	column.add_child(UIStyle.label("Single-player", 26, UIStyle.PAPER, true))
+	column.add_child(UIStyle.wrapped("A jornada solo mantém o foco nas missões, classes e na reconstrução de Ashvale.", UIStyle.MUTED))
+	var active_badge: PanelContainer = PanelContainer.new()
+	active_badge.add_theme_stylebox_override("panel", UIStyle.box(Color("1c332e"), UIStyle.GREEN, 8))
+	var active_row: HBoxContainer = HBoxContainer.new()
+	active_badge.add_child(active_row)
+	active_row.add_child(UIStyle.label("● ATIVO", 14, UIStyle.GREEN))
+	active_row.add_child(UIStyle.label("mundo local", 14, UIStyle.MUTED))
+	column.add_child(active_badge)
+	column.add_child(UIStyle.separator())
+	column.add_child(UIStyle.label("CO-OP", 15, UIStyle.COPPER))
+	var coop: Button = UIStyle.button("Co-op — em breve", func() -> void: pass)
+	coop.disabled = true
+	coop.tooltip_text = "O co-op LAN será o último passo do plano."
+	column.add_child(coop)
+	column.add_child(UIStyle.wrapped("A segunda opção será liberada após o refinamento completo do single-player.", UIStyle.MUTED))
+	column.add_child(UIStyle.separator())
+	column.add_child(UIStyle.button("Configurações", _open_settings))
+	var spacer: Control = Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(spacer)
+	column.add_child(UIStyle.label("CRÔNICA LOCAL", 15, UIStyle.COPPER))
+	column.add_child(UIStyle.wrapped("As escolhas, missões e o progresso de cada herói ficam gravados nesta conta.", UIStyle.MUTED))
+	return panel
+
+func _refresh() -> void:
+	if slot_grid == null:
+		return
+	UIStyle.clear(slot_grid)
+	var rows: Array[Dictionary] = account.slots()
+	for row: Dictionary in rows:
+		slot_grid.add_child(_build_slot(row))
+	var profile: Dictionary = account.snapshot.get("profiles", {}).get(AccountState.PROFILE_ID, {})
+	var name: String = str(profile.get("name", "Conta local"))
+	account_label.text = "Conta %s · %d/%d heróis" % [name, account.slots().filter(func(slot: Dictionary) -> bool: return not slot.empty).size(), AccountState.SLOTS]
+	enter_button.disabled = not account.has_characters()
+	if account.safe_mode:
+		enter_button.disabled = true
+		message_label.text = "Save inválido preservado. A conta não será sobrescrita."
+		message_label.add_theme_color_override("font_color", UIStyle.RED)
+
+func _build_slot(row: Dictionary) -> PanelContainer:
+	var card: PanelContainer = PanelContainer.new()
+	card.custom_minimum_size = Vector2(0, 176)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var border: Color = UIStyle.COPPER if bool(row.active) else Color("40525c")
+	card.add_theme_stylebox_override("panel", UIStyle.box(UIStyle.STEEL, border, 14))
+	var column: VBoxContainer = VBoxContainer.new()
+	card.add_child(column)
+	var top: HBoxContainer = HBoxContainer.new()
+	column.add_child(top)
+	top.add_child(UIStyle.label("ESPAÇO %d" % int(row.index), 14, UIStyle.COPPER))
+	var status: Label = UIStyle.label("ATIVO" if bool(row.active) else ("LIVRE" if bool(row.empty) else "DORMENTE"), 13, UIStyle.GREEN if bool(row.active) else UIStyle.MUTED)
+	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top.add_child(status)
+	if bool(row.empty):
+		column.add_child(UIStyle.label("Espaço vazio", 24, UIStyle.PAPER, true))
+		column.add_child(UIStyle.wrapped("Crie um herói para iniciar uma nova jornada em Ashvale.", UIStyle.MUTED))
+		var create: Button = UIStyle.button("Criar personagem", _open_creation)
+		create.disabled = account.safe_mode
+		column.add_child(create)
+		return card
+	column.add_child(UIStyle.label(str(row.name), 26, UIStyle.PAPER, true))
+	column.add_child(UIStyle.label("%s · nível %d" % [str(row.class_name), int(row.level)], 17, UIStyle.COPPER))
+	var actions: HBoxContainer = HBoxContainer.new()
+	column.add_child(actions)
+	var choose: Button = UIStyle.button("Selecionado" if bool(row.active) else "Selecionar", _select_character.bind(str(row.id)))
+	choose.disabled = bool(row.active)
+	choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(choose)
+	var remove: Button = UIStyle.button("Excluir", _ask_delete.bind(str(row.id)))
+	remove.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(remove)
+	return card
+
+func _select_character(id: String) -> void:
+	if account.select_character(id):
+		_refresh()
+
+func _enter_game() -> void:
+	if not account.has_characters():
+		message_label.text = "Crie um personagem antes de atravessar o véu."
+		return
+	play_requested.emit()
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+func _on_message(text: String) -> void:
+	if message_label != null:
+		message_label.text = text
+		message_label.add_theme_color_override("font_color", UIStyle.MUTED)
+
+func _build_creation() -> void:
+	creation_overlay = _overlay()
+	var panel: PanelContainer = PanelContainer.new()
+	panel.custom_minimum_size.x = 560
+	creation_overlay.get_node("Center").add_child(panel)
+	var column: VBoxContainer = VBoxContainer.new()
+	panel.add_child(column)
+	column.add_child(UIStyle.label("NOVO HERÓI", 15, UIStyle.COPPER))
+	column.add_child(UIStyle.label("Quem atravessa o véu?", 32, UIStyle.PAPER, true))
+	column.add_child(UIStyle.wrapped("Escolha um nome e um caminho. Você poderá trocar de classe dentro do mundo, mas a jornada começa com a sua escolha.", UIStyle.MUTED))
+	column.add_child(UIStyle.label("NOME", 14, UIStyle.COPPER))
+	name_edit = LineEdit.new()
+	name_edit.placeholder_text = "2 a 16 caracteres"
+	name_edit.max_length = 16
+	name_edit.custom_minimum_size.y = 44
+	name_edit.add_theme_font_override("font", UIStyle.BODY)
+	name_edit.add_theme_font_size_override("font_size", 20)
+	name_edit.add_theme_stylebox_override("normal", UIStyle.box(UIStyle.INK, Color("40525c"), 10))
+	name_edit.add_theme_stylebox_override("focus", UIStyle.box(UIStyle.INK, UIStyle.COPPER, 10))
+	column.add_child(name_edit)
+	column.add_child(UIStyle.label("CLASSE", 14, UIStyle.COPPER))
+	var classes: HBoxContainer = HBoxContainer.new()
+	column.add_child(classes)
+	for id: String in CATALOG.classes:
+		var definition: Dictionary = CATALOG.classes[id]
+		var button: Button = UIStyle.button(str(definition.get("name", id)), _choose_class.bind(id))
+		button.toggle_mode = true
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		class_buttons[id] = button
+		classes.add_child(button)
+	class_description = UIStyle.wrapped("", UIStyle.MUTED)
+	column.add_child(class_description)
+	column.add_child(UIStyle.label("APARÊNCIA", 14, UIStyle.COPPER))
+	var presentations: HBoxContainer = HBoxContainer.new()
+	column.add_child(presentations)
+	for row: Dictionary in [
+		{"id": "masculine", "label": "Masculina"},
+		{"id": "feminine", "label": "Feminina"}
+	]:
+		var id: String = str(row.id)
+		var button: Button = UIStyle.button(str(row.label), _choose_presentation.bind(id))
+		button.toggle_mode = true
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		presentation_buttons[id] = button
+		presentations.add_child(button)
+	var appearance_hint: Label = UIStyle.wrapped("Vanguarda · Peasant   |   Patrulheiro · Ranger", UIStyle.MUTED)
+	column.add_child(appearance_hint)
+	creation_error = UIStyle.label("", 16, UIStyle.RED)
+	column.add_child(creation_error)
+	var actions: HBoxContainer = HBoxContainer.new()
+	column.add_child(actions)
+	var cancel: Button = UIStyle.button("Cancelar", _close_creation)
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(cancel)
+	var confirm: Button = UIStyle.button("Criar e entrar", _confirm_creation)
+	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(confirm)
+	creation_overlay.visible = false
+	add_child(creation_overlay)
+
+func _overlay() -> Control:
+	var overlay: Control = Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim: ColorRect = ColorRect.new()
+	dim.color = Color(0.02, 0.04, 0.06, 0.84)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(dim)
+	var center: CenterContainer = CenterContainer.new()
+	center.name = "Center"
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+	return overlay
+
+func _open_creation() -> void:
+	if account.safe_mode:
+		return
+	name_edit.text = ""
+	creation_error.text = ""
+	_choose_class(str(CATALOG.starter.get("class_id", "vanguard")))
+	_choose_presentation(PlayerAppearanceCatalog.DEFAULT_PRESENTATION)
+	creation_overlay.visible = true
+	name_edit.grab_focus()
+
+func _close_creation() -> void:
+	creation_overlay.visible = false
+
+func _choose_class(id: String) -> void:
+	chosen_class = id
+	for key: Variant in class_buttons:
+		class_buttons[key].button_pressed = str(key) == id
+	var definition: Dictionary = CATALOG.classes.get(id, {})
+	class_description.text = str(definition.get("description", ""))
+	creation_error.text = ""
+
+func _choose_presentation(id: String) -> void:
+	if not PlayerAppearanceCatalog.PRESENTATIONS.has(id):
+		return
+	chosen_presentation = id
+	for key: Variant in presentation_buttons:
+		presentation_buttons[key].button_pressed = str(key) == id
+	creation_error.text = ""
+
+func _confirm_creation() -> void:
+	if not _create_character_from_form():
+		return
+	creation_overlay.visible = false
+	_refresh()
+	_enter_game()
+
+func _create_character_from_form() -> bool:
+	var problem: String = account.validate_name(name_edit.text)
+	if not problem.is_empty():
+		creation_error.text = problem
+		return false
+	if chosen_class.is_empty():
+		creation_error.text = "Escolha uma classe."
+		return false
+	if not account.create_character(name_edit.text, chosen_class, chosen_presentation):
+		creation_error.text = message_label.text
+		return false
+	return true
+
+func _build_delete() -> void:
+	delete_overlay = _overlay()
+	var panel: PanelContainer = PanelContainer.new()
+	panel.custom_minimum_size.x = 470
+	delete_overlay.get_node("Center").add_child(panel)
+	var column: VBoxContainer = VBoxContainer.new()
+	panel.add_child(column)
+	column.add_child(UIStyle.label("CONFIRMAR EXCLUSÃO", 15, UIStyle.RED))
+	delete_label = UIStyle.label("", 24, UIStyle.PAPER, true)
+	column.add_child(delete_label)
+	column.add_child(UIStyle.wrapped("O progresso deste personagem será removido. Esta ação não pode ser desfeita.", UIStyle.MUTED))
+	var actions: HBoxContainer = HBoxContainer.new()
+	column.add_child(actions)
+	var cancel: Button = UIStyle.button("Manter personagem", _close_delete)
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(cancel)
+	var confirm: Button = UIStyle.button("Excluir", _confirm_delete)
+	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(confirm)
+	delete_overlay.visible = false
+	add_child(delete_overlay)
+
+func _ask_delete(id: String) -> void:
+	delete_id = id
+	var character: Dictionary = account.snapshot.characters.get(id, {})
+	delete_label.text = "Excluir %s?" % str(character.get("name", "este herói"))
+	delete_overlay.visible = true
+
+func _close_delete() -> void:
+	delete_overlay.visible = false
+	delete_id = ""
+
+func _confirm_delete() -> void:
+	if delete_id.is_empty():
+		return
+	account.delete_character(delete_id)
+	delete_id = ""
+	delete_overlay.visible = false
+	_refresh()
+
+func _build_settings() -> void:
+	settings_overlay = _overlay()
+	var panel: PanelContainer = PanelContainer.new()
+	panel.custom_minimum_size.x = 500
+	settings_overlay.get_node("Center").add_child(panel)
+	var column: VBoxContainer = VBoxContainer.new()
+	panel.add_child(column)
+	column.add_child(UIStyle.label("CONFIGURAÇÕES", 15, UIStyle.COPPER))
+	column.add_child(UIStyle.label("Ajustes locais", 30, UIStyle.PAPER, true))
+	fullscreen_toggle = CheckButton.new()
+	fullscreen_toggle.text = "Tela cheia"
+	column.add_child(fullscreen_toggle)
+	column.add_child(UIStyle.label("Volume geral", 16, UIStyle.MUTED))
+	volume_slider = HSlider.new()
+	volume_slider.min_value = 0
+	volume_slider.max_value = 100
+	volume_slider.step = 1
+	volume_slider.value = 80
+	volume_slider.custom_minimum_size.y = 32
+	column.add_child(volume_slider)
+	column.add_child(UIStyle.wrapped("As preferências ficam salvas neste computador e valem para todas as jornadas da conta.", UIStyle.MUTED))
+	var close: Button = UIStyle.button("Voltar", _close_settings)
+	column.add_child(close)
+	_load_settings()
+	fullscreen_toggle.toggled.connect(_set_fullscreen)
+	volume_slider.value_changed.connect(_set_volume)
+	_set_fullscreen(fullscreen_toggle.button_pressed)
+	_set_volume(volume_slider.value)
+	settings_overlay.visible = false
+	add_child(settings_overlay)
+
+func _load_settings() -> void:
+	var config: ConfigFile = ConfigFile.new()
+	if config.load(SETTINGS_PATH) != OK:
+		return
+	fullscreen_toggle.button_pressed = bool(config.get_value("video", "fullscreen", false))
+	volume_slider.value = float(config.get_value("audio", "volume", 80))
+
+func _open_settings() -> void:
+	settings_overlay.visible = true
+
+func _close_settings() -> void:
+	_config().save(SETTINGS_PATH)
+	settings_overlay.visible = false
+
+func _config() -> ConfigFile:
+	var config: ConfigFile = ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	config.set_value("video", "fullscreen", fullscreen_toggle.button_pressed)
+	config.set_value("audio", "volume", volume_slider.value)
+	return config
+
+func _set_fullscreen(enabled: bool) -> void:
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED)
+
+func _set_volume(value: float) -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(value, 1.0) / 100.0))

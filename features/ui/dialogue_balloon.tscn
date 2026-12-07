@@ -1,0 +1,101 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://features/ui/dialogue_balloon.gd" id="1_balloon"]
+[ext_resource type="PackedScene" path="res://addons/dialogue_manager/nodes/dialogue_label/dialogue_label.tscn" id="2_label"]
+[ext_resource type="Script" path="res://addons/dialogue_manager/nodes/responses_menu/dialogue_responses_menu.gd" id="3_responses"]
+[ext_resource type="FontFile" path="res://assets/fonts/source_sans.ttf" id="4_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_dialogue"]
+bg_color = Color(0.04, 0.08, 0.11, 0.97)
+border_color = Color(0.75, 0.58, 0.42, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="Theme" id="Theme_dialogue"]
+default_font = ExtResource("4_font")
+default_font_size = 19
+PanelContainer/styles/panel = SubResource("StyleBox_dialogue")
+
+[node name="DialogueBalloon" type="CanvasLayer" unique_id=590282101]
+layer = 100
+script = ExtResource("1_balloon")
+
+[node name="Balloon" type="Control" parent="." unique_id=590282102]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_dialogue")
+
+[node name="Scrim" type="ColorRect" parent="Balloon" unique_id=590282110]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.04, 0.06, 0.58)
+
+[node name="Panel" type="PanelContainer" parent="Balloon" unique_id=590282103]
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.07
+anchor_top = 0.25
+anchor_right = 0.93
+anchor_bottom = 0.8
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_dialogue")
+
+[node name="Content" type="VBoxContainer" parent="Balloon/Panel" unique_id=590282104]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CharacterLabel" type="RichTextLabel" parent="Balloon/Panel/Content" unique_id=590282105]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/default_color = Color(0.74902, 0.580392, 0.423529, 1)
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="DialogueLabel" parent="Balloon/Panel/Content" unique_id=590282106 instance=ExtResource("2_label")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 65)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Progress" type="Polygon2D" parent="Balloon/Panel/Content" unique_id=590282107]
+unique_name_in_owner = true
+position = Vector2(0, 0)
+polygon = PackedVector2Array(0, 0, 10, 10, 20, 0)
+color = Color(0.74902, 0.580392, 0.423529, 1)
+
+[node name="ResponsesMenu" type="VBoxContainer" parent="Balloon/Panel/Content" unique_id=590282108]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+script = ExtResource("3_responses")
+response_template = NodePath("ResponseExample")
+auto_focus_first_item = true
+
+[node name="ResponseExample" type="Button" parent="Balloon/Panel/Content/ResponsesMenu" unique_id=590282109]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Response"
+

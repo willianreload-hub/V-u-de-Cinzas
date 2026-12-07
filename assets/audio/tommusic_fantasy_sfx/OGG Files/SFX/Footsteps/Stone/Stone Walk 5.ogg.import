@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dbihp2mu4rgml"
+path="res://.godot/imported/Stone Walk 5.ogg-2bb21d592739110e1ac56d8058ff5fc5.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/tommusic_fantasy_sfx/OGG Files/SFX/Footsteps/Stone/Stone Walk 5.ogg"
+dest_files=["res://.godot/imported/Stone Walk 5.ogg-2bb21d592739110e1ac56d8058ff5fc5.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

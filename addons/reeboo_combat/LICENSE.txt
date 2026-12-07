@@ -1,0 +1,27 @@
+Godot Combat VFX Mega Pack - License
+Copyright (c) 2026 AL RABIA KHALIFA HAMED AL-SHAQSI, trading as REEBOO Labs
+
+By buying or downloading this pack (or its free sample) you get a non-exclusive, worldwide, perpetual,
+royalty-free license to:
+
+  - use the effects, shaders, textures and scripts in any number of your own games and apps,
+    commercial or non-commercial;
+  - change them however you like.
+
+You may not:
+
+  - resell, share or redistribute the files, as they are or modified, on their own or as part of
+    another asset pack, template, plugin or library;
+  - claim that you made the original files.
+
+Shipping the effects inside a compiled or exported game is always allowed.
+Credit is not required, but "VFX by REEBOO Labs" is appreciated.
+
+Exception: Oho, the REEBOO Labs mascot (folder demo/oho). It is included only so the demo arena can show
+it watching the effects. It is not part of the VFX pack, this license does not cover it, and you
+may not reuse, edit, redistribute or ship Oho (artwork, animation, model or code) in your own games, apps or packs.
+You can delete the folder at any time; nothing else depends on it.
+
+THE PACK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. TO THE EXTENT THE LAW ALLOWS, REEBOO LABS
+IS NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM ITS USE.
+Your statutory rights as a consumer are not affected.

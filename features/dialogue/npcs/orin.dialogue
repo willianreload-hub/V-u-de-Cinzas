@@ -1,0 +1,54 @@
+~ start
+Batedor Orin: O vale cheira a ferro molhado. A cripta abriu antes da hora, e o Custódio não dorme mais.
+- Como vai a caçada do vale?
+	if context.bounty_status == "claimed":
+		=> bounty_claimed
+	if context.bounty_status == "complete":
+		=> bounty_complete
+	=> bounty_active
+- O que aconteceu na cripta?
+	=> crypt
+- Conte sobre o vale.
+	=> valley
+- Preciso ir.
+	=> END
+
+~ bounty_active
+Batedor Orin: O pedido é por {{ bounty_target }} saqueadores. Você derrubou {{ bounty_kills }}; o vale ainda não baixou a guarda.
+- E a cripta?
+	=> crypt
+- Entendido. Até logo.
+	=> END
+
+~ bounty_complete
+Batedor Orin: A contagem chegou ao alvo. Não deixe o espólio decidir por você; qualquer recompensa fica no registro de contratos.
+- O que há na cripta?
+	=> crypt
+- Até logo.
+	=> END
+
+~ bounty_claimed
+Batedor Orin: Esse serviço já foi encerrado. O silêncio do vale, porém, ainda parece emprestado.
+- Conte sobre a cripta.
+	=> crypt
+- Até logo.
+	=> END
+
+~ crypt
+Batedor Orin: O Custódio guarda um altar sob as pedras. Se ouvir passos onde não há ninguém, não responda.
+- Como está meu contrato principal?
+	=> quest
+- Vou com cuidado.
+	=> END
+
+~ quest
+Batedor Orin: O contrato {{ quest_id }} avançou {{ quest_progress }} de {{ quest_target }} em {{ quest_objective }}. Cada passo aproxima você da cripta.
+- Obrigado pela informação.
+	=> END
+
+~ valley
+Batedor Orin: O vale ainda carrega as marcas dos saqueadores. Eu observo as trilhas; você decide quando cruzá-las.
+- Volto à caçada.
+	=> bounty_active
+- Vou seguir.
+	=> END

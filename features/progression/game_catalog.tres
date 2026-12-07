@@ -1,0 +1,155 @@
+[gd_resource type="Resource" script_class="GameCatalog" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://features/progression/game_catalog.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+classes = {
+"vanguard": {"name": "Vanguarda", "description": "Espada e escudo. Resiste na linha de frente.", "attack": 18, "defense": 10, "health": 160, "reach": 3.5, "speed": 5.0, "model": "Iron", "weapon": "iron_sword", "skill_name": "Corte da aurora", "skill_factor": 2.4, "skill_cooldown": 5.0, "attack_interval": 1.0, "critical": 0.05, "crit_factor": 1.6},
+"ranger": {"name": "Patrulheiro", "description": "Arco e mobilidade. Controla o combate à distância.", "attack": 23, "defense": 5, "health": 120, "reach": 13.0, "speed": 5.8, "model": "Ranger", "weapon": "ash_bow", "skill_name": "Flecha do eclipse", "skill_factor": 2.8, "skill_cooldown": 6.0, "attack_interval": 1.15, "critical": 0.08, "crit_factor": 1.7}
+}
+items = {
+"iron_sword": {"name": "Espada do vigia", "slot": "weapon", "class": "vanguard", "attack": 6, "defense": 0, "rarity": 0, "icon": "sword"},
+"ash_bow": {"name": "Arco de freixo", "slot": "weapon", "class": "ranger", "attack": 6, "defense": 0, "rarity": 0, "icon": "bow"},
+"dusk_sword": {"name": "Lâmina do crepúsculo", "slot": "weapon", "class": "vanguard", "attack": 12, "defense": 0, "rarity": 2, "icon": "sword"},
+"dusk_bow": {"name": "Arco do crepúsculo", "slot": "weapon", "class": "ranger", "attack": 12, "defense": 0, "rarity": 2, "icon": "bow"},
+"leather_armor": {"name": "Couraça do viajante", "slot": "armor", "class": "", "attack": 0, "defense": 4, "rarity": 0, "icon": "armor"},
+"warden_armor": {"name": "Armadura do guardião", "slot": "armor", "class": "", "attack": 0, "defense": 9, "rarity": 2, "icon": "armor"}
+}
+contracts = {
+"mount_0": {"name": "Cervo da névoa", "kind": "mount", "rarity": 0, "attack": 0, "health": 8, "ride_speed": 0.25, "icon": "mount"},
+"mount_1": {"name": "Corcel da estrada", "kind": "mount", "rarity": 1, "attack": 1, "health": 14, "ride_speed": 0.3, "icon": "mount"},
+"mount_2": {"name": "Lobo das ruínas", "kind": "mount", "rarity": 2, "attack": 2, "health": 22, "ride_speed": 0.35, "icon": "mount"},
+"mount_3": {"name": "Grifo de cobre", "kind": "mount", "rarity": 3, "attack": 4, "health": 35, "ride_speed": 0.4, "icon": "mount"},
+"mount_4": {"name": "Leão do ocaso", "kind": "mount", "rarity": 4, "attack": 7, "health": 50, "ride_speed": 0.5, "icon": "mount"},
+"mount_5": {"name": "Draco das cinzas", "kind": "mount", "rarity": 5, "attack": 12, "health": 80, "ride_speed": 0.6, "icon": "mount"},
+"style_0": {"name": "Juramento do vigia", "kind": "style", "rarity": 0, "attack": 1, "health": 0, "icon": "sigil"},
+"style_1": {"name": "Marca da bruma", "kind": "style", "rarity": 1, "attack": 3, "health": 0, "icon": "sigil"},
+"style_2": {"name": "Voto da alvorada", "kind": "style", "rarity": 2, "attack": 5, "health": 0, "icon": "sigil"},
+"style_3": {"name": "Selo do eclipse", "kind": "style", "rarity": 3, "attack": 8, "health": 0, "icon": "sigil"},
+"style_4": {"name": "Pacto do soberano", "kind": "style", "rarity": 4, "attack": 13, "health": 0, "icon": "sigil"},
+"style_5": {"name": "Legado da fênix", "kind": "style", "rarity": 5, "attack": 20, "health": 0, "icon": "sigil"}
+}
+starter = {
+"class_id": "vanguard",
+"gold": 500,
+"tickets": 12,
+"materials": 5,
+"items": ["iron_sword", "ash_bow", "leather_armor"],
+"equipment": {"weapon": "iron_sword", "armor": "leather_armor"}
+}
+enemies = {
+"raider": {"model": "Creep", "title": "Devorador das ruínas", "health": 75, "damage": 11, "defense": 3, "speed": 2.8, "gold": 45, "materials": 1, "xp": 35, "proficiency_xp": 8, "drop_chance": 0.35, "loot": ["leather_armor"], "overflow_gold": 35, "resistances": {"burn": 1.25, "slow": 0.6, "stun": 1.0}, "effect": {"kind": "burn", "chance": 0.25, "duration": 2.0, "power": 4}, "aggro": 7.0, "leash": 16.0},
+"elite_raider": {"model": "Creep", "title": "Devorador ancestral", "health": 230, "damage": 19, "defense": 8, "speed": 3.1, "gold": 120, "materials": 2, "xp": 95, "proficiency_xp": 20, "drop_chance": 0.6, "loot": ["leather_armor"], "overflow_gold": 70, "elite": true, "resistances": {"burn": 0.6, "slow": 1.25, "stun": 0.8}, "effect": {"kind": "burn", "chance": 0.35, "duration": 3.0, "power": 7}, "aggro": 9.0, "leash": 20.0},
+"vale_raider": {"model": "Creep", "title": "Saqueador do vale", "health": 130, "damage": 16, "defense": 6, "speed": 3.0, "gold": 70, "materials": 2, "xp": 70, "proficiency_xp": 12, "drop_chance": 0.4, "loot": ["leather_armor"], "overflow_gold": 50, "resistances": {"slow": 1.25, "stun": 0.5, "burn": 0.8}, "effect": {"kind": "slow", "chance": 0.3, "duration": 2.5, "power": 0.3}, "aggro": 8.0, "leash": 18.0},
+"boss": {"model": "Bronthak", "title": "Guardião do juramento", "health": 350, "damage": 24, "defense": 8, "speed": 2.8, "gold": 240, "materials": 3, "xp": 150, "proficiency_xp": 45, "drop_chance": 1.0, "loot_by_class": {"vanguard": "dusk_sword", "ranger": "dusk_bow"}, "overflow_gold": 35, "rune_pool": ["rune_ember", "rune_gale", "rune_bulwark", "rune_focus", "rune_hunt"], "boss": true, "gate_quest": "main_03", "resistances": {"stun": 0.35, "slow": 0.6, "burn": 1.0}, "effect": {"kind": "burn", "chance": 0.5, "duration": 3.0, "power": 8}, "aggro": 12.0, "leash": 24.0, "phases": [{"at": 0.6, "damage": 1.3, "speed": 1.15, "effect": {"kind": "burn", "chance": 0.6, "duration": 3.0, "power": 9}, "notice": "Bronthak ruge: o santuário arde."}, {"at": 0.3, "damage": 1.6, "speed": 1.3, "effect": {"kind": "burn", "chance": 0.8, "duration": 4.0, "power": 14}, "notice": "Bronthak entra em fúria final."}]},
+"crypt_warden": {"model": "Bronthak", "title": "Custódio da cripta", "health": 520, "damage": 30, "defense": 12, "speed": 2.6, "gold": 420, "materials": 5, "xp": 260, "proficiency_xp": 70, "drop_chance": 1.0, "loot_by_class": {"vanguard": "dusk_sword", "ranger": "dusk_bow"}, "overflow_gold": 80, "rune_pool": ["rune_ember", "rune_gale", "rune_bulwark", "rune_focus", "rune_hunt"], "boss": true, "gate_quest": "main_05", "resistances": {"stun": 0.3, "slow": 0.5, "burn": 0.9}, "effect": {"kind": "slow", "chance": 0.4, "duration": 3.0, "power": 0.35}, "aggro": 13.0, "leash": 28.0, "phases": [{"at": 0.6, "damage": 1.35, "speed": 1.2, "effect": {"kind": "slow", "chance": 0.6, "duration": 3.5, "power": 0.45}, "notice": "O Custódio invoca a geada da cripta."}, {"at": 0.3, "damage": 1.7, "speed": 1.35, "effect": {"kind": "stun", "chance": 0.35, "duration": 1.5, "power": 0.0}, "notice": "O Custódio desperta o selo final."}]},
+"echo_raider": {"model": "SkeletonWarrior", "title": "Arauto do eco", "health": 180, "damage": 20, "defense": 8, "speed": 3.2, "gold": 95, "materials": 3, "xp": 110, "proficiency_xp": 16, "drop_chance": 0.5, "loot": ["leather_armor"], "overflow_gold": 60, "gate_quest": "main_06", "resistances": {"stun": 0.8, "slow": 1.1, "burn": 0.9}, "effect": {"kind": "slow", "chance": 0.3, "duration": 2.5, "power": 0.3}, "aggro": 9.0, "leash": 20.0},
+"tide_warden": {"model": "SkeletonMage", "title": "Vigia da maré", "health": 320, "damage": 24, "defense": 12, "speed": 3.0, "gold": 210, "materials": 4, "xp": 190, "proficiency_xp": 30, "drop_chance": 0.7, "loot": ["leather_armor"], "overflow_gold": 90, "gate_quest": "main_06", "elite": true, "resistances": {"burn": 0.8, "slow": 1.25, "stun": 0.6}, "effect": {"kind": "stun", "chance": 0.25, "duration": 0.8, "power": 0.0}, "aggro": 10.0, "leash": 22.0},
+"mini_gatekeeper": {"model": "Creep", "title": "Sentinela do Pórtico", "health": 280, "damage": 22, "defense": 10, "speed": 3.0, "gold": 260, "materials": 3, "xp": 155, "proficiency_xp": 28, "drop_chance": 0.7, "loot": ["leather_armor"], "overflow_gold": 80, "elite": true, "resistances": {"burn": 0.7, "slow": 1.1, "stun": 0.7}, "effect": {"kind": "burn", "chance": 0.4, "duration": 3.0, "power": 6}, "aggro": 10.0, "leash": 22.0},
+"mini_bonecaller": {"model": "Bronthak", "title": "Invocador da Cripta", "health": 390, "damage": 27, "defense": 13, "speed": 2.7, "gold": 390, "materials": 4, "xp": 230, "proficiency_xp": 42, "drop_chance": 0.85, "loot": ["leather_armor"], "overflow_gold": 90, "elite": true, "resistances": {"stun": 0.6, "slow": 0.8, "burn": 0.9}, "effect": {"kind": "slow", "chance": 0.45, "duration": 3.5, "power": 0.35}, "aggro": 11.0, "leash": 24.0},
+"mini_herald": {"model": "SkeletonRogue", "title": "Porta-voz do Eco", "health": 440, "damage": 31, "defense": 14, "speed": 3.3, "gold": 500, "materials": 5, "xp": 300, "proficiency_xp": 58, "drop_chance": 0.9, "loot": ["leather_armor"], "overflow_gold": 100, "gate_quest": "main_06", "elite": true, "resistances": {"burn": 0.8, "slow": 1.0, "stun": 0.5}, "effect": {"kind": "stun", "chance": 0.3, "duration": 0.9, "power": 0.0}, "aggro": 11.0, "leash": 24.0},
+"echo_herald": {"model": "Bronthak", "title": "Arauto do farol", "health": 760, "damage": 38, "defense": 16, "speed": 2.9, "gold": 680, "materials": 7, "xp": 420, "proficiency_xp": 90, "drop_chance": 1.0, "loot_by_class": {"vanguard": "dusk_sword", "ranger": "dusk_bow"}, "overflow_gold": 110, "rune_pool": ["rune_ember", "rune_gale", "rune_bulwark", "rune_focus", "rune_hunt"], "boss": true, "gate_quest": "main_08", "resistances": {"stun": 0.3, "slow": 0.55, "burn": 0.8}, "effect": {"kind": "slow", "chance": 0.45, "duration": 3.0, "power": 0.4}, "aggro": 14.0, "leash": 30.0, "phases": [{"at": 0.65, "damage": 1.35, "speed": 1.2, "effect": {"kind": "slow", "chance": 0.65, "duration": 3.5, "power": 0.45}, "notice": "O Arauto chama a maré: a costa treme."}, {"at": 0.35, "damage": 1.7, "speed": 1.35, "effect": {"kind": "stun", "chance": 0.4, "duration": 1.4, "power": 0.0}, "notice": "O farol submerso desperta em fúria."}]}
+}
+quests = {
+"main_01": {"title": "O juramento perdido", "description": "Derrote os devoradores das ruínas.", "objective": "kills", "target": 5, "travel": "field", "travel_label": "Seguir para as ruínas", "reward_gold": 500, "reward_tickets": 10, "reward_xp": 180, "speaker": "Vigia Iara", "brief": "A Vigia Iara aponta para as ruínas: os devoradores voltaram. Cinco abates abrem o caminho.", "claimed_text": "Contrato concluído. Registre uma relíquia no arquivo dos juramentos.", "next": "main_02"},
+"main_02": {"title": "Relíquias da bruma", "description": "Registre uma relíquia no Arquivo dos juramentos.", "objective": "collection", "target": 1, "travel": "field", "travel_label": "Explorar as ruínas", "reward_gold": 360, "reward_tickets": 8, "reward_xp": 240, "speaker": "Vigia Iara", "brief": "Algo nas ruínas ainda responde ao juramento antigo. Registre uma relíquia no arquivo.", "claimed_text": "Relíquia arquivada. O guardião do juramento aguarda no santuário.", "next": "main_03"},
+"main_03": {"title": "O guardião do juramento", "description": "Enfrente o Guardião do juramento no santuário das ruínas.", "objective": "boss", "target": 1, "travel": "boss", "travel_label": "Enfrentar o guardião", "reward_gold": 900, "reward_tickets": 15, "reward_xp": 600, "speaker": "Vigia Iara", "brief": "O santuário guarda Bronthak. Ele não despertará antes que o contrato o convoque.", "claimed_text": "O juramento foi cumprido. Uma trilha de cinzas segue para o norte.", "next": "main_04"},
+"main_04": {"title": "O vale das cinzas", "description": "Livre o vale dos saqueadores que servem à cripta.", "objective": "kills", "target": 8, "travel": "vale", "travel_label": "Seguir para o vale", "reward_gold": 700, "reward_tickets": 12, "reward_xp": 320, "speaker": "Batedor Orin", "brief": "Orin viu o vale sangrar. Oito saqueadores separam você da cripta.", "claimed_text": "O vale silenciou. A cripta do vale abriu as portas.", "next": "main_05"},
+"main_05": {"title": "O custódio da cripta", "description": "Desça à cripta do vale e derrote o Custódio.", "objective": "boss", "target": 1, "travel": "dungeon", "travel_label": "Descer à cripta", "reward_gold": 1200, "reward_tickets": 20, "reward_xp": 900, "speaker": "Batedor Orin", "brief": "A cripta abriu cedo demais. O Custódio espera no altar — e o altar também é arena.", "claimed_text": "O custódio caiu. As cinzas repousam e o vale está livre.", "next": "main_06"},
+"main_06": {"title": "Ecos na maré", "description": "Contenha os arautos que emergem da costa dos ecos.", "objective": "kills", "target": 10, "travel": "coast", "travel_label": "Seguir para a costa", "reward_gold": 900, "reward_tickets": 16, "reward_xp": 520, "speaker": "Faroleiro Mael", "brief": "Mael ouve ecos na maré. Dez arautos precisam silenciar para a costa respirar.", "claimed_text": "A costa silenciou. Os vigias da maré guardam o caminho do farol.", "next": "main_07"},
+"main_07": {"title": "Vigias da maré", "description": "Derrube as variantes ancestrais que protegem o farol submerso.", "objective": "elite", "target": 2, "travel": "coast", "travel_label": "Caçar os vigias", "reward_gold": 1100, "reward_tickets": 18, "reward_xp": 640, "speaker": "Faroleiro Mael", "brief": "Os vigias da maré protegem o farol. Derrube dois anciãos.", "claimed_text": "Os vigias caíram. O farol submerso abriu a passagem.", "next": "main_08"},
+"main_08": {"title": "O arauto do farol", "description": "Suba ao farol submerso e silencie o Arauto do farol.", "objective": "boss", "target": 1, "travel": "lighthouse", "travel_label": "Subir ao farol", "reward_gold": 1800, "reward_tickets": 30, "reward_xp": 1400, "speaker": "Faroleiro Mael", "brief": "O Arauto do farol acendeu a luz sozinho. Suba e encerre o eco.", "claimed_text": "O Arauto emudeceu. A costa dos ecos está livre.", "next": ""}
+}
+story = {
+"prologue": {"title": "Prólogo · A cinza que lembra", "text": "O véu caiu sobre Ashvale na noite em que os juramentos esqueceram seus nomes. Você desperta no Pouso da Bruma com uma lâmina sem dono e uma dívida sem credor. As ruínas chamam.\n\nA cinza lembra. Siga o contrato da Vigia Iara.", "action": "Despertar"},
+"epilogue": {"title": "Epílogo · O véu que cede", "text": "O farol submerso se apaga, e pela primeira vez em uma era a maré devolve o silêncio. Bronthak, o Custódio e o Arauto caíram; os contratos foram cumpridos.\n\nO véu ainda existe — mas agora tem uma testemunha. A crônica do Portador está aberta, e Ashvale pode ser reconstruída.", "action": "Encerrar a crônica"}
+}
+runes = {
+"rune_ember": {"name": "Runa da brasa", "rarity": 3, "description": "Ataque +9.", "attack": 9, "defense": 0, "health": 0, "critical": 0.0, "attack_speed": 0.0, "skill_power": 0.0},
+"rune_gale": {"name": "Runa da ventania", "rarity": 3, "description": "Crítico +1% · velocidade de ataque +2%.", "attack": 0, "defense": 0, "health": 0, "critical": 0.01, "attack_speed": 0.02, "skill_power": 0.0},
+"rune_bulwark": {"name": "Runa do baluarte", "rarity": 3, "description": "Defesa +7 · vida +40.", "attack": 0, "defense": 7, "health": 40, "critical": 0.0, "attack_speed": 0.0, "skill_power": 0.0},
+"rune_focus": {"name": "Runa do foco", "rarity": 4, "description": "Poder de habilidade +4%.", "attack": 0, "defense": 0, "health": 0, "critical": 0.0, "attack_speed": 0.0, "skill_power": 0.04},
+"rune_hunt": {"name": "Runa da caçada", "rarity": 4, "description": "Ataque +4 · crítico +0,5%.", "attack": 4, "defense": 0, "health": 0, "critical": 0.005, "attack_speed": 0.0, "skill_power": 0.0}
+}
+rune_slots = 3
+alchemy = {
+"elixir_ember": {"name": "Elixir da brasa", "description": "Ataque +12 durante 5 minutos.", "gold": 200, "materials": 3, "duration": 300, "attack": 12, "defense": 0, "health": 0, "critical": 0.0},
+"elixir_gale": {"name": "Elixir da ventania", "description": "Crítico +3% durante 5 minutos.", "gold": 240, "materials": 3, "duration": 300, "attack": 0, "defense": 0, "health": 0, "critical": 0.03},
+"elixir_bulwark": {"name": "Elixir do baluarte", "description": "Defesa +10 e vida +60 durante 5 minutos.", "gold": 280, "materials": 4, "duration": 300, "attack": 0, "defense": 10, "health": 60, "critical": 0.0}
+}
+potions = {
+"potion_health": {"name": "Poção de vida", "description": "Restaura 45 de vida imediatamente.", "gold": 70, "heal": 45, "duration": 0, "attack": 0, "defense": 0, "health": 0, "critical": 0.0, "icon": "crystal"},
+"potion_health_grand": {"name": "Poção de vida maior", "description": "Restaura 120 de vida imediatamente.", "gold": 180, "heal": 120, "duration": 0, "attack": 0, "defense": 0, "health": 0, "critical": 0.0, "icon": "crystal"},
+"potion_fury": {"name": "Poção da fúria", "description": "Ataque +10 durante 3 minutos.", "gold": 160, "heal": 0, "duration": 180, "attack": 10, "defense": 0, "health": 0, "critical": 0.0, "icon": "skill"},
+"potion_bulwark": {"name": "Poção do baluarte", "description": "Defesa +8 e vida +40 durante 3 minutos.", "gold": 200, "heal": 0, "duration": 180, "attack": 0, "defense": 8, "health": 40, "critical": 0.0, "icon": "armor"}
+}
+creed = {
+"credo_vigil": {"name": "Credo do vigia", "description": "Ataque +4 por grau. A fé de quem permanece de sentinela.", "unlock_level": 1, "max_rank": 5, "gold": 260, "materials": 2, "attack": 4, "defense": 0, "health": 0, "critical": 0.0, "skill_power": 0.0},
+"credo_muralha": {"name": "Credo da muralha", "description": "Defesa +3 e vida +25 por grau.", "unlock_level": 10, "max_rank": 5, "gold": 300, "materials": 3, "attack": 0, "defense": 3, "health": 25, "critical": 0.0, "skill_power": 0.0},
+"credo_punhal": {"name": "Credo do punhal", "description": "Crítico +1% por grau.", "unlock_level": 25, "max_rank": 4, "gold": 420, "materials": 4, "attack": 0, "defense": 0, "health": 0, "critical": 0.01, "skill_power": 0.0},
+"credo_aurora": {"name": "Credo da aurora", "description": "Ataque +7 e defesa +2 por grau.", "unlock_level": 40, "max_rank": 4, "gold": 620, "materials": 5, "attack": 7, "defense": 2, "health": 0, "critical": 0.0, "skill_power": 0.0},
+"credo_fenix": {"name": "Credo da fênix", "description": "Vida +60 e poder de habilidade +2% por grau.", "unlock_level": 55, "max_rank": 5, "gold": 900, "materials": 6, "attack": 0, "defense": 0, "health": 60, "critical": 0.0, "skill_power": 0.02}
+}
+skills = {
+"van_corte": {"class": "vanguard", "slot": 1, "name": "Corte da aurora", "description": "Golpe pesado de 2,4× o ataque que queima o alvo por 3 s.", "unlock_level": 1, "factor": 2.4, "cooldown": 5.0, "type": "strike", "effect": {"kind": "burn", "duration": 3.0, "power": 0.18, "chance": 1.0}, "max_rank": 5, "gold": 120, "materials": 2, "icon": "sword"},
+"van_onda": {"class": "vanguard", "slot": 2, "name": "Onda de aço", "description": "Golpe de 1,7× que atinge inimigos próximos e os deixa lentos.", "unlock_level": 12, "factor": 1.7, "cooldown": 8.0, "type": "splash", "splash": 0.6, "radius": 4.5, "effect": {"kind": "slow", "duration": 3.0, "power": 0.35, "chance": 1.0}, "max_rank": 5, "gold": 220, "materials": 3, "icon": "sigil"},
+"van_juramento": {"class": "vanguard", "slot": 3, "name": "Juramento de ferro", "description": "Golpe de 1,2×, recupera 18% da vida e ergue um escudo.", "unlock_level": 25, "factor": 1.2, "cooldown": 12.0, "type": "heal", "heal": 0.18, "effect": {"kind": "shield", "duration": 6.0, "power": 0.25, "chance": 1.0}, "max_rank": 5, "gold": 360, "materials": 4, "icon": "armor"},
+"ran_eclipse": {"class": "ranger", "slot": 1, "name": "Flecha do eclipse", "description": "Disparo pesado de 2,8× o ataque que queima o alvo por 4 s.", "unlock_level": 1, "factor": 2.8, "cooldown": 6.0, "type": "strike", "effect": {"kind": "burn", "duration": 4.0, "power": 0.22, "chance": 1.0}, "max_rank": 5, "gold": 120, "materials": 2, "icon": "bow"},
+"ran_chuva": {"class": "ranger", "slot": 2, "name": "Chuva de cinzas", "description": "Disparo de 1,8× que atinge uma área e reduz a velocidade.", "unlock_level": 12, "factor": 1.8, "cooldown": 9.0, "type": "splash", "splash": 0.7, "radius": 5.0, "effect": {"kind": "slow", "duration": 3.0, "power": 0.4, "chance": 1.0}, "max_rank": 5, "gold": 220, "materials": 3, "icon": "sigil"},
+"ran_marca": {"class": "ranger", "slot": 3, "name": "Marca do caçador", "description": "Disparo de 2,0× que sempre acerta criticamente e atordoa.", "unlock_level": 25, "factor": 2.0, "cooldown": 14.0, "type": "strike", "critical": true, "effect": {"kind": "stun", "duration": 1.2, "power": 0.0, "chance": 1.0}, "max_rank": 5, "gold": 360, "materials": 4, "icon": "quest"}
+}
+crafting = {
+"recipe_iron_sword": {"name": "Forjar espada do vigia", "item": "iron_sword", "gold": 80, "materials": 2, "unlock_level": 1},
+"recipe_ash_bow": {"name": "Forjar arco de freixo", "item": "ash_bow", "gold": 80, "materials": 2, "unlock_level": 1},
+"recipe_leather_armor": {"name": "Forjar couraça do viajante", "item": "leather_armor", "gold": 60, "materials": 2, "unlock_level": 1},
+"recipe_warden_armor": {"name": "Forjar armadura do guardião", "item": "warden_armor", "gold": 420, "materials": 6, "unlock_level": 20},
+"recipe_dusk_sword": {"name": "Forjar lâmina do crepúsculo", "item": "dusk_sword", "gold": 900, "materials": 12, "unlock_level": 40},
+"recipe_dusk_bow": {"name": "Forjar arco do crepúsculo", "item": "dusk_bow", "gold": 900, "materials": 12, "unlock_level": 40}
+}
+refine_gold = 60
+refine_materials = 2
+refine_max = 5
+jump_impulse = 6.0
+jump_buffer = 0.15
+jump_coyote = 0.12
+fly_speed = 1.4
+fly_impulse = 9.5
+fly_takeoff_time = 0.35
+fly_takeoff_boost = 1.25
+fly_takeoff_gravity = 1.2
+fly_gravity = 3.5
+fly_fall_speed = 1.8
+fly_dive_gravity = 16.0
+fly_dive_fall_speed = 10.0
+fly_stamina = 100.0
+fly_stamina_drain = 12.0
+fly_stamina_regen = 20.0
+fly_min_stamina = 15.0
+fly_ceiling = 25.0
+fly_cooldown = 4.0
+main_quest_id = "main_01"
+npcs = {
+"iara": {"name": "Vigia Iara", "title": "Guardiã do pouso", "service": "missions", "at": Vector3(-5.5, 0, 13.5), "bounty": "bounty_ruins", "dialogue": "res://features/dialogue/npcs/iara.dialogue"},
+"vael": {"name": "Mestra Vael", "title": "Instrutora de combate", "service": "skills", "at": Vector3(9.5, 0, 2.2), "dialogue": "res://features/dialogue/npcs/vael.dialogue"},
+"suri": {"name": "Boticária Suri", "title": "Poções e elixires", "service": "potions", "at": Vector3(11.2, 0, 14.9), "dialogue": "res://features/dialogue/npcs/suri.dialogue"},
+"corvo": {"name": "Zelador Corvo", "title": "Bênçãos e credo", "service": "buffs", "at": Vector3(-11.0, 0, 2.3), "dialogue": "res://features/dialogue/npcs/corvo.dialogue"},
+"orin": {"name": "Batedor Orin", "title": "Olhos do vale", "at": Vector3(-6, 0, -48), "bounty": "bounty_vale", "dialogue": "res://features/dialogue/npcs/orin.dialogue"},
+"mael": {"name": "Faroleiro Mael", "title": "Voz da costa", "at": Vector3(6, 0, -106), "bounty": "bounty_coast", "dialogue": "res://features/dialogue/npcs/mael.dialogue"}
+}
+side_contracts = {
+"bounty_ruins": {"npc": "iara", "title": "Registro de peles", "description": "Elimine devoradores das ruínas para o registro da Vigia Iara.", "archetype": "raider", "target": 6, "reward_gold": 260, "reward_materials": 2, "reward_xp": 140},
+"bounty_vale": {"npc": "orin", "title": "Aço para a forja", "description": "Abata saqueadores do vale e entregue o espólio ao Batedor Orin.", "archetype": "vale_raider", "target": 5, "reward_gold": 340, "reward_materials": 3, "reward_xp": 210},
+"bounty_coast": {"npc": "mael", "title": "Conchas de âmbar", "description": "Silencie os arautos do eco para o Faroleiro Mael.", "archetype": "echo_raider", "target": 6, "reward_gold": 460, "reward_materials": 4, "reward_xp": 320},
+"bounty_ancestors": {"npc": "iara", "title": "Ecos ancestrais", "description": "Derrube três devoradores ancestrais que assombram as ruínas.", "archetype": "elite_raider", "target": 3, "reward_gold": 420, "reward_materials": 3, "reward_xp": 260},
+"hunt_gatekeeper": {"npc": "iara", "title": "O Sentinela do Pórtico", "description": "Enfrente o Sentinela do Pórtico no acesso norte das ruínas.", "archetype": "mini_gatekeeper", "target": 1, "reward_gold": 560, "reward_materials": 4, "reward_xp": 360},
+"hunt_bonecaller": {"npc": "orin", "title": "O Invocador da Cripta", "description": "Cale o Invocador da Cripta antes que ele erga novos mortos no vale.", "archetype": "mini_bonecaller", "target": 1, "reward_gold": 720, "reward_materials": 5, "reward_xp": 480},
+"hunt_tide": {"npc": "mael", "title": "Vigias da maré", "description": "Derrube os dois vigias que guardam a descida do farol submerso.", "archetype": "tide_warden", "target": 2, "reward_gold": 620, "reward_materials": 4, "reward_xp": 420},
+"hunt_herald": {"npc": "mael", "title": "O Porta-voz do Eco", "description": "Silencie o Porta-voz do Eco na praia antes que o farol responda.", "archetype": "mini_herald", "target": 1, "reward_gold": 860, "reward_materials": 6, "reward_xp": 620}
+}
+milestones = {
+"arena_1": {"title": "Primeira cinza", "description": "Conclua a Arena das Cinzas uma vez.", "kind": "arena", "target": 1, "reward_gold": 1200, "reward_materials": 6, "reward_xp": 600},
+"arena_3": {"title": "Voz da arena", "description": "Conclua a Arena das Cinzas três vezes.", "kind": "arena", "target": 3, "reward_gold": 2400, "reward_materials": 10, "reward_xp": 1200},
+"elites_25": {"title": "Caçador de variantes", "description": "Derrote 25 variantes ancestrais.", "kind": "elite", "target": 25, "reward_gold": 1800, "reward_materials": 8, "reward_xp": 900},
+"level_60": {"title": "Além das cinzas", "description": "Alcance o nível 60.", "kind": "level", "target": 60, "reward_gold": 2600, "reward_materials": 12, "reward_xp": 900}
+}

@@ -1,0 +1,49 @@
+~ start
+Vigia Iara: A cinza guarda a memória de cada juramento. As ruínas voltaram a sussurrar — e os devoradores escutaram.
+- Como está o contrato das ruínas?
+	if context.bounty_status == "claimed":
+		=> bounty_claimed
+	if context.bounty_status == "complete":
+		=> bounty_complete
+	=> bounty_active
+- Fale do juramento perdido.
+	=> quest
+- Quero ver os contratos.
+	=> service
+- Vou seguir meu caminho.
+	=> END
+
+~ bounty_active
+Vigia Iara: O registro pede {{ bounty_target }} devoradores. Você trouxe {{ bounty_kills }} prova(s); ainda há cinza por remover.
+- E o contrato principal?
+	=> quest
+- Entendi. Até logo.
+	=> END
+
+~ bounty_complete
+Vigia Iara: O registro está completo. As provas são suas; quando quiser tratar da recompensa, faça-o pelo arquivo de contratos.
+- Quero ouvir sobre as ruínas.
+	=> quest
+- Até logo.
+	=> END
+
+~ bounty_claimed
+Vigia Iara: Aquele registro já foi encerrado. Ainda assim, as ruínas não esqueceram o que aconteceu.
+- Conte sobre o juramento.
+	=> quest
+- Até logo.
+	=> END
+
+~ quest
+Vigia Iara: O contrato {{ quest_id }} pede {{ quest_objective }}: {{ quest_progress }} de {{ quest_target }}. Bronthak permanece sob o selo até que o juramento o convoque.
+- Quero consultar os contratos.
+	=> service
+- Seguirei em frente.
+	=> END
+
+~ service
+Vigia Iara: O arquivo dos juramentos está aberto. Leia cada linha antes de assumir uma promessa.
+- Abrir o arquivo. [#service=missions]
+	=> END
+- Não agora.
+	=> END

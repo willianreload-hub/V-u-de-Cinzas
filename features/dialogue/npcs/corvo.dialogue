@@ -1,0 +1,22 @@
+~ start
+Zelador Corvo: As cinzas não pedem devoção. Pedem apenas que você saiba o peso do voto que escolhe.
+- O que é um credo?
+	=> creed
+- Quero examinar bênçãos e credos.
+	=> service
+- Fico em silêncio.
+	=> END
+
+~ creed
+Zelador Corvo: Bênçãos fortalecem o corpo; o credo dá forma à vontade. Ambos cobram recursos, nunca obediência.
+- Quero examinar minhas opções.
+	=> service
+- Vou pensar nisso.
+	=> END
+
+~ service
+Zelador Corvo: O altar está à sua disposição. Nenhum voto será feito sem sua escolha.
+- Abrir o altar. [#service=buffs]
+	=> END
+- Depois.
+	=> END

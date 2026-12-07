@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ttkogit1fpwy"
+path="res://.godot/imported/suri.dialogue-76af4bb631313f8e2560ad50787295d9.tres"
+
+[deps]
+
+source_file="res://features/dialogue/npcs/suri.dialogue"
+dest_files=["res://.godot/imported/suri.dialogue-76af4bb631313f8e2560ad50787295d9.tres"]
+
+[params]
+
+defaults=true

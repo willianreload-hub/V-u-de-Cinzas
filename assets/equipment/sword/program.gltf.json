@@ -1,0 +1,827 @@
+{
+  "schema": "modeling.program",
+  "schemaVersion": 1,
+  "kind": "model.create",
+  "intent": "Véu de Cinzas: original sword, hand grip at origin",
+  "units": {
+    "length": "m",
+    "angle": "rad",
+    "time": "s"
+  },
+  "coordinateSystem": {
+    "handedness": "right",
+    "upAxis": "y",
+    "forwardAxis": "z"
+  },
+  "spatialEnvelope": {
+    "min": [
+      -0.246,
+      -0.315,
+      -0.055
+    ],
+    "max": [
+      0.246,
+      1.38,
+      0.055
+    ],
+    "tolerance": 0.012
+  },
+  "requires": [
+    "modeling.feature.axis",
+    "modeling.feature.beveled-box",
+    "modeling.feature.cylinder",
+    "modeling.feature.ellipsoid",
+    "modeling.feature.extrude",
+    "modeling.feature.hollow-cylinder",
+    "modeling.feature.loft",
+    "modeling.pattern.linear",
+    "modeling.pattern.mirror",
+    "modeling.scene",
+    "modeling.spatial-envelope"
+  ],
+  "parameters": [],
+  "operations": [
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.grip-origin",
+      "key": "sword.grip-origin",
+      "name": "SwordGripRoot",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.steel",
+      "key": "finish.steel",
+      "baseColor": "#9EADB5",
+      "metallic": 1,
+      "roughness": 0.32,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.blade.feature",
+      "key": "sword.blade.feature",
+      "feature": {
+        "type": "profile.loft",
+        "sections": [
+          {
+            "offset": 0.13,
+            "profile": [
+              [
+                -0.062,
+                0
+              ],
+              [
+                0,
+                -0.024
+              ],
+              [
+                0.062,
+                0
+              ],
+              [
+                0,
+                0.024
+              ]
+            ]
+          },
+          {
+            "offset": 0.29,
+            "profile": [
+              [
+                -0.066,
+                0
+              ],
+              [
+                0,
+                -0.027
+              ],
+              [
+                0.066,
+                0
+              ],
+              [
+                0,
+                0.027
+              ]
+            ]
+          },
+          {
+            "offset": 1.02,
+            "profile": [
+              [
+                -0.05,
+                0
+              ],
+              [
+                0,
+                -0.021
+              ],
+              [
+                0.05,
+                0
+              ],
+              [
+                0,
+                0.021
+              ]
+            ]
+          },
+          {
+            "offset": 1.25,
+            "profile": [
+              [
+                -0.025,
+                0
+              ],
+              [
+                0,
+                -0.014
+              ],
+              [
+                0.025,
+                0
+              ],
+              [
+                0,
+                0.014
+              ]
+            ]
+          },
+          {
+            "offset": 1.38,
+            "profile": [
+              [
+                -0.001,
+                0
+              ],
+              [
+                0,
+                -0.001
+              ],
+              [
+                0.001,
+                0
+              ],
+              [
+                0,
+                0.001
+              ]
+            ]
+          }
+        ],
+        "axis": "y"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.blade.component",
+      "key": "sword.blade.component",
+      "feature": "sword.blade.feature",
+      "appearance": "finish.steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.blade",
+      "key": "sword.blade",
+      "name": "blade",
+      "parent": "sword.grip-origin",
+      "component": "sword.blade.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.dark-steel",
+      "key": "finish.dark-steel",
+      "baseColor": "#34434D",
+      "metallic": 1,
+      "roughness": 0.48,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.blade.inlay.feature",
+      "key": "sword.blade.inlay.feature",
+      "feature": {
+        "type": "profile.extrude",
+        "profile": [
+          [
+            -0.009,
+            0.35
+          ],
+          [
+            0,
+            0.31
+          ],
+          [
+            0.009,
+            0.35
+          ],
+          [
+            0.006,
+            0.96
+          ],
+          [
+            0,
+            1.03
+          ],
+          [
+            -0.006,
+            0.96
+          ]
+        ],
+        "depth": 0.002,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.blade.inlay.component",
+      "key": "sword.blade.inlay.component",
+      "feature": "sword.blade.inlay.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.blade.inlay",
+      "key": "sword.blade.inlay",
+      "name": "blade_inlay",
+      "parent": "sword.grip-origin",
+      "component": "sword.blade.inlay.component",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0.026
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.copper",
+      "key": "finish.copper",
+      "baseColor": "#BA895F",
+      "metallic": 1,
+      "roughness": 0.38,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.blade.seal.feature",
+      "key": "sword.blade.seal.feature",
+      "feature": {
+        "type": "profile.extrude",
+        "profile": [
+          [
+            0,
+            -0.023
+          ],
+          [
+            0.015,
+            0
+          ],
+          [
+            0,
+            0.023
+          ],
+          [
+            -0.015,
+            0
+          ]
+        ],
+        "depth": 0.005,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.blade.seal.component",
+      "key": "sword.blade.seal.component",
+      "feature": "sword.blade.seal.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.blade.seal",
+      "key": "sword.blade.seal",
+      "name": "blade_seal",
+      "parent": "sword.grip-origin",
+      "component": "sword.blade.seal.component",
+      "transform": {
+        "translation": [
+          0,
+          0.25,
+          0.029
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.guard.feature",
+      "key": "sword.guard.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.38,
+          0.064,
+          0.096
+        ],
+        "bevelRadius": 0.019,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.guard.component",
+      "key": "sword.guard.component",
+      "feature": "sword.guard.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.guard",
+      "key": "sword.guard",
+      "name": "guard",
+      "parent": "sword.grip-origin",
+      "component": "sword.guard.component",
+      "transform": {
+        "translation": [
+          0,
+          0.086,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.guard.tip.left.feature",
+      "key": "sword.guard.tip.left.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.105,
+          0.055,
+          0.093
+        ],
+        "bevelRadius": 0.016,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.guard.tip.left.component",
+      "key": "sword.guard.tip.left.component",
+      "feature": "sword.guard.tip.left.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.guard.tip.left",
+      "key": "sword.guard.tip.left",
+      "name": "guard_tip_left",
+      "parent": "sword.grip-origin",
+      "component": "sword.guard.tip.left.component",
+      "transform": {
+        "translation": [
+          0.19,
+          0.073,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          -0.16
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "sword.guard.tip.right",
+      "key": "sword.guard.tip.right",
+      "source": "sword.guard.tip.left",
+      "pattern": {
+        "type": "mirror",
+        "axis": "x",
+        "offset": 0,
+        "parent": "sword.grip-origin"
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.guard.socket.feature",
+      "key": "sword.guard.socket.feature",
+      "feature": {
+        "type": "primitive.beveled-box",
+        "size": [
+          0.115,
+          0.043,
+          0.106
+        ],
+        "bevelRadius": 0.014,
+        "bevelSegments": 2
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.guard.socket.component",
+      "key": "sword.guard.socket.component",
+      "feature": "sword.guard.socket.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.guard.socket",
+      "key": "sword.guard.socket",
+      "name": "guard_socket",
+      "parent": "sword.grip-origin",
+      "component": "sword.guard.socket.component",
+      "transform": {
+        "translation": [
+          0,
+          0.116,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "appearance.define",
+      "opKey": "finish.leather",
+      "key": "finish.leather",
+      "baseColor": "#392B25",
+      "metallic": 0,
+      "roughness": 0.86,
+      "emissive": "#000000"
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.grip.feature",
+      "key": "sword.grip.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.049,
+        "height": 0.24,
+        "radialSegments": 20,
+        "axis": "y"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.grip.component",
+      "key": "sword.grip.component",
+      "feature": "sword.grip.feature",
+      "appearance": "finish.leather"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.grip",
+      "key": "sword.grip",
+      "name": "grip",
+      "parent": "sword.grip-origin",
+      "component": "sword.grip.component",
+      "transform": {
+        "translation": [
+          0,
+          -0.082,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.grip.wrap.000.feature",
+      "key": "sword.grip.wrap.000.feature",
+      "feature": {
+        "type": "primitive.hollow-cylinder",
+        "outerRadius": 0.054,
+        "innerRadius": 0.047,
+        "height": 0.009,
+        "radialSegments": 20,
+        "axis": "y"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.grip.wrap.000.component",
+      "key": "sword.grip.wrap.000.component",
+      "feature": "sword.grip.wrap.000.feature",
+      "appearance": "finish.leather"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.grip.wrap.000",
+      "key": "sword.grip.wrap.000",
+      "name": "grip_wrap_000",
+      "parent": "sword.grip-origin",
+      "component": "sword.grip.wrap.000.component",
+      "transform": {
+        "translation": [
+          0,
+          -0.18,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "pattern.define",
+      "opKey": "sword.grip.wrap",
+      "key": "sword.grip.wrap",
+      "source": "sword.grip.wrap.000",
+      "pattern": {
+        "type": "linear",
+        "count": 10,
+        "step": [
+          0,
+          0.022,
+          0
+        ],
+        "parent": "sword.grip-origin"
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.grip.collar.top.feature",
+      "key": "sword.grip.collar.top.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.055,
+        "height": 0.026,
+        "radialSegments": 16,
+        "axis": "y"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.grip.collar.top.component",
+      "key": "sword.grip.collar.top.component",
+      "feature": "sword.grip.collar.top.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.grip.collar.top",
+      "key": "sword.grip.collar.top",
+      "name": "grip_collar_top",
+      "parent": "sword.grip-origin",
+      "component": "sword.grip.collar.top.component",
+      "transform": {
+        "translation": [
+          0,
+          0.031,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.grip.collar.bottom.feature",
+      "key": "sword.grip.collar.bottom.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.055,
+        "height": 0.025,
+        "radialSegments": 16,
+        "axis": "y"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.grip.collar.bottom.component",
+      "key": "sword.grip.collar.bottom.component",
+      "feature": "sword.grip.collar.bottom.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.grip.collar.bottom",
+      "key": "sword.grip.collar.bottom",
+      "name": "grip_collar_bottom",
+      "parent": "sword.grip-origin",
+      "component": "sword.grip.collar.bottom.component",
+      "transform": {
+        "translation": [
+          0,
+          -0.201,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.pommel.feature",
+      "key": "sword.pommel.feature",
+      "feature": {
+        "type": "primitive.ellipsoid",
+        "radii": [
+          0.062,
+          0.065,
+          0.049
+        ],
+        "widthSegments": 20,
+        "heightSegments": 12
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.pommel.component",
+      "key": "sword.pommel.component",
+      "feature": "sword.pommel.feature",
+      "appearance": "finish.dark-steel"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.pommel",
+      "key": "sword.pommel",
+      "name": "pommel",
+      "parent": "sword.grip-origin",
+      "component": "sword.pommel.component",
+      "transform": {
+        "translation": [
+          0,
+          -0.25,
+          0
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "op": "feature.define",
+      "opKey": "sword.pommel.seal.feature",
+      "key": "sword.pommel.seal.feature",
+      "feature": {
+        "type": "primitive.cylinder",
+        "radius": 0.027,
+        "height": 0.012,
+        "radialSegments": 8,
+        "axis": "z"
+      }
+    },
+    {
+      "op": "component.define",
+      "opKey": "sword.pommel.seal.component",
+      "key": "sword.pommel.seal.component",
+      "feature": "sword.pommel.seal.feature",
+      "appearance": "finish.copper"
+    },
+    {
+      "op": "occurrence.define",
+      "opKey": "sword.pommel.seal",
+      "key": "sword.pommel.seal",
+      "name": "pommel_seal",
+      "parent": "sword.grip-origin",
+      "component": "sword.pommel.seal.component",
+      "transform": {
+        "translation": [
+          0,
+          -0.25,
+          0.048
+        ],
+        "rotationRad": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "budget": {
+    "maxBytes": 2097152,
+    "maxNodes": 120,
+    "maxMeshes": 100,
+    "maxVertices": 8000,
+    "maxTriangles": 8000,
+    "maxMaterials": 12,
+    "maxOperations": 250,
+    "maxGeneratedInstances": 120
+  }
+}

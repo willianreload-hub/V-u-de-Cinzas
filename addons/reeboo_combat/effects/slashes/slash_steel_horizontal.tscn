@@ -1,0 +1,239 @@
+[gd_scene load_steps=24 format=3 uid="uid://drmvkkcwmhbgs"]
+
+[ext_resource type="Shader" uid="uid://cq4tja5jsf7pc" path="res://addons/reeboo_combat/shaders/cfx_slash.gdshader" id="1_7bd3f"]
+[ext_resource type="Texture2D" uid="uid://bk0lmo5yqa8hg" path="res://addons/reeboo_combat/textures/cfx_noise.png" id="2_70967"]
+[ext_resource type="Script" uid="uid://dcob116mrm580" path="res://addons/reeboo_combat/combat_layer_3d.gd" id="3_2cc9e"]
+[ext_resource type="Shader" uid="uid://cxasdg2logc75" path="res://addons/reeboo_combat/shaders/cfx_flash.gdshader" id="4_1afb3"]
+[ext_resource type="Shader" uid="uid://ctmplwnw0hvgw" path="res://addons/reeboo_combat/shaders/cfx_spark.gdshader" id="5_31ce0"]
+[ext_resource type="Script" uid="uid://caemr3cx2bs4c" path="res://addons/reeboo_combat/combat_particles_3d.gd" id="6_020ef"]
+[ext_resource type="Script" uid="uid://ctok4m7gv27e8" path="res://addons/reeboo_combat/combat_light_3d.gd" id="7_2ba75"]
+[ext_resource type="Script" uid="uid://bgux4umra37ce" path="res://addons/reeboo_combat/combat_fx_3d.gd" id="8_9ca49"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_40281"]
+size = Vector2(2.7, 2.7)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0e6e2"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("1_7bd3f")
+shader_parameter/noise_tex = ExtResource("2_70967")
+shader_parameter/glow = 1.5
+shader_parameter/additive = 1.0
+shader_parameter/arc_start = 205.0
+shader_parameter/arc_degrees = 130.0
+shader_parameter/thickness = 0.42
+shader_parameter/sweep = 0.28
+shader_parameter/streaks = 0.55
+shader_parameter/tail = 0.85
+shader_parameter/rim = 1.0
+shader_parameter/heat_cool = 0.55
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_40283"]
+size = Vector2(2.322, 2.322)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0e6e4"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("1_7bd3f")
+shader_parameter/noise_tex = ExtResource("2_70967")
+shader_parameter/glow = 0.825
+shader_parameter/additive = 1.0
+shader_parameter/arc_start = 213.0
+shader_parameter/arc_degrees = 110.5
+shader_parameter/thickness = 0.189
+shader_parameter/sweep = 0.308
+shader_parameter/streaks = 0.8
+shader_parameter/tail = 0.6
+shader_parameter/rim = 0.3
+shader_parameter/heat_start = 0.7
+
+[sub_resource type="QuadMesh" id="QuadMesh_bdd85"]
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0e6e6"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("4_1afb3")
+shader_parameter/noise_tex = ExtResource("2_70967")
+shader_parameter/shape = 3
+shader_parameter/glow = 2.6
+shader_parameter/additive = 1.0
+shader_parameter/billboard = true
+shader_parameter/camera_pull = 0.25
+shader_parameter/heat_cool = 0.4
+
+[sub_resource type="QuadMesh" id="QuadMesh_bdd87"]
+size = Vector2(1.3, 1.3)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0e6e8"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("4_1afb3")
+shader_parameter/noise_tex = ExtResource("2_70967")
+shader_parameter/shape = 1
+shader_parameter/glow = 2.4
+shader_parameter/additive = 1.0
+shader_parameter/billboard = true
+shader_parameter/camera_pull = 0.25
+shader_parameter/spikes = 7
+shader_parameter/spike_random = 0.7
+shader_parameter/inner = 0.18
+shader_parameter/spike_sharp = 3.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_bdd89"]
+size = Vector2(0.035, 0.36)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0e6e10"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("5_31ce0")
+shader_parameter/noise_tex = ExtResource("2_70967")
+shader_parameter/glow = 2.4
+shader_parameter/shape = 0
+shader_parameter/point = 1.6
+shader_parameter/additive = 1.0
+shader_parameter/particle_age = true
+shader_parameter/billboard = false
+
+[sub_resource type="Curve" id="Curve_3a9811"]
+_data = [Vector2(0.0, 1.0), -0.41667, -0.41667, 0, 0, Vector2(0.6, 0.75), -1.0, -1.0, 0, 0, Vector2(1.0, 0.0), -1.875, -1.875, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_861e12"]
+width = 64
+curve = SubResource("Curve_3a9811")
+
+[sub_resource type="Gradient" id="Gradient_d2a513"]
+offsets = PackedFloat32Array(0.0, 0.35, 1.0)
+colors = PackedColorArray(1.0, 1.0, 1.0, 1.0, 0.75, 0.75, 0.75, 1.0, 0.0, 0.0, 0.0, 0.0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_27cd14"]
+gradient = SubResource("Gradient_d2a513")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_478b15"]
+lifetime_randomness = 0.3
+emission_shape = 1
+emission_sphere_radius = 0.05
+angle_min = 0.0
+angle_max = 0.0
+direction = Vector3(-1.0, 0.2, 0.3)
+spread = 32.0
+flatness = 0.0
+initial_velocity_min = 3.0
+initial_velocity_max = 7.0
+angular_velocity_min = 0.0
+angular_velocity_max = 0.0
+gravity = Vector3(0.0, -7.0, 0.0)
+linear_accel_min = 0.0
+linear_accel_max = 0.0
+radial_accel_min = 0.0
+radial_accel_max = 0.0
+tangential_accel_min = 0.0
+tangential_accel_max = 0.0
+damping_min = 3.0
+damping_max = 5.0
+scale_min = 0.5
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_861e12")
+color_ramp = SubResource("GradientTexture1D_27cd14")
+
+[node name="SlashSteelHorizontal" type="Node3D"]
+script = ExtResource("8_9ca49")
+element = 12
+impact_time = 0.07
+impact_strength = 0.8
+
+[node name="Arc" type="MeshInstance3D" parent="."]
+script = ExtResource("3_2cc9e")
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 0.25882, -0.96593, 0.0, 0.96593, 0.25882, 0.0, -0.7236, 0.86447)
+visible = false
+cast_shadow = 0
+extra_cull_margin = 1.404
+material_override = SubResource("ShaderMaterial_0e6e2")
+mesh = SubResource("PlaneMesh_40281")
+delay = 0.0
+life = 0.42
+mode = 0
+size_start = Vector3(0.92, 0.92, 0.92)
+size_end = Vector3(1.04, 1.04, 1.04)
+size_ease = 1
+
+[node name="Echo" type="MeshInstance3D" parent="."]
+script = ExtResource("3_2cc9e")
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 0.25882, -0.96593, 0.0, 0.96593, 0.25882, 0.0, -0.7236, 0.86447)
+visible = false
+cast_shadow = 0
+extra_cull_margin = 1.20744
+material_override = SubResource("ShaderMaterial_0e6e4")
+mesh = SubResource("PlaneMesh_40283")
+delay = 0.025
+life = 0.336
+mode = 0
+size_start = Vector3(0.92, 0.92, 0.92)
+size_end = Vector3(1.04, 1.04, 1.04)
+size_ease = 1
+
+[node name="Glint" type="MeshInstance3D" parent="."]
+script = ExtResource("3_2cc9e")
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.12278, -0.12491, 0.70405)
+visible = false
+cast_shadow = 0
+extra_cull_margin = 0.9
+material_override = SubResource("ShaderMaterial_0e6e6")
+mesh = SubResource("QuadMesh_bdd85")
+delay = 0.10584
+life = 0.16
+mode = 0
+size_start = Vector3(0.3, 0.3, 0.3)
+size_end = Vector3(1.0, 1.0, 1.0)
+size_ease = 1
+
+[node name="CutFlash" type="MeshInstance3D" parent="."]
+script = ExtResource("3_2cc9e")
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.25)
+visible = false
+cast_shadow = 0
+extra_cull_margin = 1.3
+material_override = SubResource("ShaderMaterial_0e6e8")
+mesh = SubResource("QuadMesh_bdd87")
+delay = 0.06
+life = 0.1
+mode = 0
+size_start = Vector3(0.4, 0.4, 0.4)
+size_end = Vector3(1.0, 1.0, 1.0)
+size_ease = 2
+
+[node name="CutSparks" type="GPUParticles3D" parent="."]
+script = ExtResource("6_020ef")
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.25)
+cast_shadow = 0
+material_override = SubResource("ShaderMaterial_0e6e10")
+emitting = false
+amount = 14
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+local_coords = true
+transform_align = 3
+visibility_aabb = AABB(-4.0, -4.0, -4.0, 8.0, 8.0, 8.0)
+process_material = SubResource("ParticleProcessMaterial_478b15")
+draw_pass_1 = SubResource("QuadMesh_bdd89")
+delay = 0.06
+
+[node name="Light" type="OmniLight3D" parent="."]
+script = ExtResource("7_2ba75")
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.2, 0.6)
+visible = false
+light_energy = 0.0
+omni_range = 4.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 8.0
+delay = 0.03
+life = 0.3
+attack = 0.02
+energy = 2.5
+base_range = 4.0
+color_role = 1
