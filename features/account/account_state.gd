@@ -41,6 +41,24 @@ func load_account() -> bool:
 func has_account() -> bool:
 	return not snapshot.is_empty()
 
+func needs_account() -> bool:
+	return snapshot.is_empty() and not safe_mode
+
+func account_name() -> String:
+	return str(_profile().get("name", ""))
+
+func create_account(raw_name: String) -> bool:
+	if safe_mode:
+		message.emit("Save inválido preservado. A conta não será sobrescrita.")
+		return false
+	if has_account():
+		return true
+	var error: String = validate_name(raw_name)
+	if not error.is_empty():
+		message.emit(error)
+		return false
+	return _commit(WorldState.empty_account(raw_name.strip_edges()), "Conta %s criada." % raw_name.strip_edges())
+
 func has_characters() -> bool:
 	return not _character_ids().is_empty()
 

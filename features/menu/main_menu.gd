@@ -25,6 +25,10 @@ var delete_overlay: Control
 var delete_label: Label
 var delete_id: String = ""
 var settings_overlay: Control
+var account_overlay: Control
+var account_name_edit: LineEdit
+var account_error: Label
+var ui_player: AudioStreamPlayer
 var fullscreen_toggle: CheckButton
 var volume_slider: HSlider
 
@@ -37,7 +41,11 @@ func _ready() -> void:
 	_build_creation()
 	_build_delete()
 	_build_settings()
+	_build_account()
 	_refresh()
+	if account.needs_account():
+		account_overlay.visible = true
+		account_name_edit.grab_focus()
 
 func _build() -> void:
 	var background: ColorRect = ColorRect.new()
@@ -45,6 +53,22 @@ func _build() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+	if ResourceLoader.exists("res://assets/ui/menu_bg.png"):
+		var art: TextureRect = TextureRect.new()
+		art.texture = load("res://assets/ui/menu_bg.png")
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(art)
+		var shade: ColorRect = ColorRect.new()
+		shade.color = Color(0.03, 0.04, 0.06, 0.28)
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(shade)
+	ui_player = AudioStreamPlayer.new()
+	ui_player.bus = &"SFX"
+	add_child(ui_player)
 
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -130,7 +154,9 @@ func _build_modes() -> PanelContainer:
 	column.add_child(coop)
 	column.add_child(UIStyle.wrapped("A segunda opção será liberada após o refinamento completo do single-player.", UIStyle.MUTED))
 	column.add_child(UIStyle.separator())
+	column.add_child(UIStyle.button("▶  Jogar", _enter_game))
 	column.add_child(UIStyle.button("Configurações", _open_settings))
+	column.add_child(UIStyle.button("Sair", func() -> void: get_tree().quit()))
 	var spacer: Control = Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(spacer)
@@ -147,7 +173,7 @@ func _refresh() -> void:
 		slot_grid.add_child(_build_slot(row))
 	var profile: Dictionary = account.snapshot.get("profiles", {}).get(AccountState.PROFILE_ID, {})
 	var name: String = str(profile.get("name", "Conta local"))
-	account_label.text = "Conta %s · %d/%d heróis" % [name, account.slots().filter(func(slot: Dictionary) -> bool: return not slot.empty).size(), AccountState.SLOTS]
+	account_label.text = ("%s · %d/%d heróis" if account.has_account() else "Sem conta · %d/%d heróis") % [name, account.slots().filter(func(slot: Dictionary) -> bool: return not slot.empty).size(), AccountState.SLOTS]
 	enter_button.disabled = not account.has_characters()
 	if account.safe_mode:
 		enter_button.disabled = true
@@ -427,3 +453,45 @@ func _set_fullscreen(enabled: bool) -> void:
 
 func _set_volume(value: float) -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(value, 1.0) / 100.0))
+
+func _play_ui(path: String) -> void:
+	if ui_player == null or not ResourceLoader.exists(path):
+		return
+	ui_player.stream = load(path)
+	ui_player.play()
+
+func _build_account() -> void:
+	account_overlay = _overlay()
+	var panel: PanelContainer = PanelContainer.new()
+	panel.custom_minimum_size.x = 520
+	account_overlay.get_node("Center").add_child(panel)
+	var column: VBoxContainer = VBoxContainer.new()
+	panel.add_child(column)
+	column.add_child(UIStyle.label("PRIMEIRA ABERTURA", 15, UIStyle.COPPER))
+	column.add_child(UIStyle.label("Criar conta local", 32, UIStyle.PAPER, true))
+	column.add_child(UIStyle.wrapped("Sua conta fica neste computador e guarda até 4 personagens. Escolha um nome para a conta.", UIStyle.MUTED))
+	column.add_child(UIStyle.label("NOME DA CONTA", 14, UIStyle.COPPER))
+	account_name_edit = LineEdit.new()
+	account_name_edit.placeholder_text = "2 a 16 caracteres"
+	account_name_edit.max_length = 16
+	account_name_edit.custom_minimum_size.y = 44
+	account_name_edit.add_theme_font_override("font", UIStyle.BODY)
+	account_name_edit.add_theme_font_size_override("font_size", 20)
+	account_name_edit.add_theme_stylebox_override("normal", UIStyle.box(UIStyle.INK, Color("40525c"), 10))
+	account_name_edit.add_theme_stylebox_override("focus", UIStyle.box(UIStyle.INK, UIStyle.COPPER, 10))
+	account_name_edit.text_submitted.connect(func(_t: String) -> void: _confirm_account())
+	column.add_child(account_name_edit)
+	account_error = UIStyle.label("", 16, UIStyle.RED)
+	column.add_child(account_error)
+	column.add_child(UIStyle.button("Criar conta", _confirm_account))
+	account_overlay.visible = false
+	add_child(account_overlay)
+
+func _confirm_account() -> void:
+	if account.create_account(account_name_edit.text):
+		_play_ui("res://assets/audio/ui/ui_confirm.wav")
+		account_overlay.visible = false
+		_refresh()
+	else:
+		_play_ui("res://assets/audio/ui/ui_error.wav")
+		account_error.text = message_label.text

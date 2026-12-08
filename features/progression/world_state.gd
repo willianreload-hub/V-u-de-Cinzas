@@ -330,6 +330,8 @@ func validate() -> bool:
 			return false
 		slot_ids[id] = true
 	var active_character: Variant = profile.get("active_character")
+	if profile.characters.is_empty():
+		return active_character is String and str(active_character).is_empty()
 	if not active_character is String or not profile.characters.has(active_character):
 		return false
 	if not snapshot.characters.has(active_character):

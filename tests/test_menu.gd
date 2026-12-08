@@ -27,6 +27,11 @@ func run() -> void:
 	check(menu.account != null and not menu.account.has_account(), "menu starts with an empty account")
 	check(menu.slot_grid.get_child_count() == 4, "menu renders four slots")
 	check(menu.enter_button.disabled, "enter button waits for a character")
+	check(menu.account_overlay.visible, "first run asks to create local account")
+	menu.account_name_edit.text = "Willian"
+	menu._confirm_account()
+	check(menu.account.has_account() and menu.account.account_name() == "Willian", "local account created with chosen name")
+	check(not menu.account_overlay.visible, "account overlay closes after creation")
 
 	menu._open_creation()
 	check(menu.creation_overlay.visible and menu.chosen_class == "vanguard", "creation overlay opens with starter class")
@@ -34,7 +39,7 @@ func run() -> void:
 	menu.name_edit.text = "A"
 	menu._confirm_creation()
 	check(not menu.creation_error.text.is_empty(), "creation overlay reports short name")
-	check(not menu.account.has_account(), "invalid creation does not write account")
+	check(not menu.account.has_characters(), "invalid creation does not write character")
 	menu._close_creation()
 	check(not menu.creation_overlay.visible, "creation overlay closes")
 
