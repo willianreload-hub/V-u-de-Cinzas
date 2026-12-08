@@ -22,6 +22,9 @@ Corrigir inimigos que ficam presos em obstáculos, permitir que um clique em qua
 3. Usar NavMesh e `NavigationAgent3D` como navegação global para inimigos e movimento até NPCs. WASD ou novo clique cancela a aproximação; ausência de rota encerra a tentativa com aviso.
 4. Executar em três etapas: navegação; missões/interação; mochila/habilidades/painéis.
 5. Não alterar combate, equilíbrio, recompensas, regras de classe, conteúdo das missões nem formato dos saves sem necessidade demonstrada.
+6. O comando **Seguir missão** inicia a autoquest: desloca ao campo/objetivo e habilita combate automático. Ao completar o objetivo, interrompe combate e retorna ao NPC responsável; a recompensa continua aguardando confirmação explícita na conversa.
+7. Cancelar a conversa/autoquest durante o retorno não concede recompensa e não deve reabrir a conversa em loop.
+8. Nomes de NPCs e inimigos devem permanecer legíveis sobre o cenário: tipografia maior, contraste/contorno e dimensões de placa adequados; exibir NPCs próximos e destacar o responsável pela missão por forma/texto além de cor.
 
 ## Arquitetura e comportamento
 
@@ -43,6 +46,7 @@ Corrigir inimigos que ficam presos em obstáculos, permitir que um clique em qua
   - objetivo completo e recompensa não reivindicada: estado visual de **pronta para entrega**;
   - missão reivindicada ou cadeia concluída: remover o estado de entrega daquela missão e atualizar o próximo NPC quando aplicável.
 - O indicador de interação permanece disponível em qualquer NPC; o marcador de missão tem forma/cor/texto distintos e acessíveis, não apenas diferença de cor.
+- NPCs próximos mantêm nome/cargo legíveis sem depender de estar a poucos metros; o responsável pela missão recebe um marcador maior e distinto. Placas dos inimigos aumentam legibilidade sem revelar todos os nomes a longa distância.
 - Clique no NPC funciona com ou sem missão. Se for o NPC da missão, o diálogo inclui resumo do objetivo/progresso e recompensa; quando elegível, apresenta **Entregar missão**. A confirmação usa a operação de reivindicação já existente, com proteção contra duplicidade.
 - O painel da missão mantém título, descrição, progresso, destino/recomendação e detalhamento da recompensa (ouro, selos e XP), com estado visual de missão em andamento/concluída/entregue. O comando de missão concluída leva ao NPC responsável em vez de resgatar diretamente.
 - Preservar objetivos, recompensas e transições da cadeia atual. Não conceder recompensa só por aproximação ou abertura do diálogo.
@@ -73,6 +77,7 @@ Corrigir inimigos que ficam presos em obstáculos, permitir que um clique em qua
 ### Etapa B — Missões
 
 - Testes cobrem associação missão↔NPC, estados de marcador, fluxo de interação, exibição de recompensa, confirmação, reivindicação única e avanço para a próxima missão.
+- Testes cobrem autoquest do deslocamento ao objetivo, combate, interrupção no progresso completo, retorno ao NPC e abertura de conversa, inclusive cancelamento sem reivindicar ou reabrir em loop.
 - A aproximação/open-dialogue não concede a recompensa. Missões e recompensas atuais e saves existentes continuam compatíveis.
 
 ### Etapa C — Mochila e UI

@@ -6,6 +6,7 @@ signal skill_requested(slot: int)
 signal auto_requested(enabled: bool)
 signal class_requested(id: String)
 signal travel_requested(destination: String)
+signal quest_follow_requested(destination: String)
 signal menu_requested
 
 const CampaignViewModel = preload("res://features/progression/campaign_view.gd")
@@ -129,8 +130,13 @@ func configure(play: GameSession) -> void:
 	quest = UIStyle.wrapped("")
 	quest_box.add_child(quest)
 	travel_button = UIStyle.button("Seguir para as ruínas", _travel_quest, ICONS.quest)
+	travel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	travel_button.custom_minimum_size.y = 50
 	quest_box.add_child(travel_button)
 	claim = UIStyle.button("Receber recompensa", _claim)
+	# Quest rewards are delivered through the quest-giver dialogue; keeping a
+	# second claim button here made the compact quest card overflow.
+	claim.hide()
 	quest_box.add_child(claim)
 	flight_panel = PanelContainer.new()
 	_pin(flight_panel, 24, 478, 320, 576)
@@ -404,6 +410,13 @@ func refresh() -> void:
 	else:
 		identity.text = "%s · %s · nível %d" % [view.character_name, view.class_title, view.level]
 	subtitle.text = "EPÍLOGO · OFFLINE" if view.campaign_complete else "CAPÍTULO %d/%d · OFFLINE" % [view.quest_step, view.quest_total]
+	for chapter: Dictionary in view.chapters:
+		if str(chapter.get("id", "")) != view.quest_id:
+			continue
+		var speaker: String = str(chapter.get("speaker", ""))
+		if not speaker.is_empty():
+			subtitle.text += " · %s: %s" % ["ENTREGA" if view.claim_enabled else "NPC", speaker]
+		break
 	xp.max_value = view.xp_required
 	xp.value = view.xp_current
 	stats_label.text = "Ataque %d\nDefesa %d\nVida máxima %d\nMaestria %d · %d/%d" % [view.attack, view.defense, view.health, view.proficiency_level, view.proficiency_xp, view.proficiency_required_xp]
@@ -413,7 +426,8 @@ func refresh() -> void:
 		attribute_buttons[id].disabled = view.available_points <= 0
 	quest_title.text = "%d/%d · %s" % [view.quest_step, view.quest_total, view.quest_title]
 	quest.text = view.quest_text
-	travel_button.text = view.travel_label
+	travel_button.text = "Retornar ao NPC" if view.claim_enabled else view.travel_label
+	travel_button.tooltip_text = "Ir ao objetivo, lutar até concluí-lo e retornar ao NPC da missão."
 	claim.disabled = not view.claim_enabled
 	xp.tooltip_text = "%d / %d XP" % [view.xp_current, xp.max_value]
 	var count: int = view.collection_contracts + view.collection_items
@@ -623,7 +637,7 @@ func _claim() -> void:
 	session.claim_quest()
 
 func _travel_quest() -> void:
-	travel_requested.emit(view.travel_target)
+	quest_follow_requested.emit(view.travel_target)
 
 func _process(delta: float) -> void:
 	if notice_timer > 0:

@@ -2,9 +2,9 @@
 
 > **Para agentes de implementação:** executar em linha, tarefa por tarefa, com revisão nos gates. Não usar subagentes. As etapas usam caixas de seleção para acompanhar o trabalho.
 
-**Objetivo:** Associar missões principais a NPCs estáveis, mostrar o estado da missão no mundo e exigir entrega confirmada ao conversar com o NPC responsável.
+**Objetivo:** Associar missões principais a NPCs estáveis, automatizar percurso/combate/retorno ao NPC responsável, destacar estados da missão e exigir confirmação explícita para a recompensa.
 
-**Arquitetura:** O catálogo será a fonte do vínculo missão↔NPC, separado do texto de `speaker`. Uma view derivada do estado existente produz o marcador e a elegibilidade; sem novo estado paralelo persistido. A conversa consulta essa view e só chama `GameSession.claim_quest()` após ação explícita e confirmação.
+**Arquitetura:** O catálogo será a fonte do vínculo missão↔NPC, separado do texto de `speaker`. Uma view derivada do estado existente produz o marcador e a elegibilidade; a autoquest usa estado transitório em runtime, sem novo estado persistido. Ao concluir objetivo, combate automático para e o jogador retorna ao NPC; a conversa só chama `GameSession.claim_quest()` após ação explícita e confirmação.
 
 **Stack:** Godot 4.7.2, GDScript, `GameCatalog`, `CampaignView`, `NpcDialogue`, `DialogueBalloon`, `GameSession` e testes `SceneTree`.
 
@@ -17,6 +17,9 @@
 - Preservar objetivos, recompensas, proteção contra reivindicação duplicada, cadeia atual e formato dos saves.
 - Usar estado persistido existente e views derivadas; não adicionar estado paralelo de HUD.
 - Manter interação disponível em qualquer NPC e marcador de missão distinguível por forma/texto além de cor.
+- O botão de seguir missão inicia autoquest; objetivo concluído interrompe ataques e leva ao NPC responsável.
+- Cancelar/fechar a conversa de entrega encerra a autoquest sem recompensa e sem repetir a abertura do diálogo.
+- Aumentar legibilidade dos nomes de NPCs/inimigos com tamanho/contraste/plaque, preservando a revelação seletiva de inimigos distantes.
 - Não alterar conteúdo narrativo ou valores de economia.
 
 ---
@@ -49,9 +52,10 @@
 
 - [ ] Expor na view da campanha `quest_npc_id`, progresso/target, `claim_enabled` já derivado, e dados de recompensa já disponíveis no catálogo.
 - [ ] Criar estado de marcador `none`, `active` ou `ready_to_turn_in` comparando apenas a missão ativa, NPC responsável, progresso e `claimed`.
-- [ ] Desenhar sobre o NPC um marcador de texto/forma acessível: progresso com identificação de missão; estado pronto com texto “ENTREGA” e forma distinta; interação “E · falar” continua disponível.
+- [ ] Desenhar sobre o NPC um marcador de texto/forma acessível: progresso com identificação de missão; estado pronto com texto “ENTREGA” e forma distinta; interação “E · falar” continua disponível. Tornar os rótulos próximos de NPC/inimigo legíveis sobre o cenário.
 - [ ] Atualizar quando `session.changed`/view mudar: após claim, remover entrega antiga e marcar o próximo NPC da cadeia; ao concluir cadeia, remover estado.
 - [ ] Testar todos os estados, inclusive missão de outro NPC, cadeia final e NPC inválido; verificar que só um NPC recebe marcador da missão ativa.
+- [ ] Testar legibilidade por propriedades verificáveis (tamanho, outline/contraste, visibilidade de proximidade) e confirmar que inimigos distantes não inundam a tela com rótulos.
 
 ### Tarefa 3 — Fluxo conversacional com confirmação de entrega
 
@@ -73,6 +77,8 @@
 - [ ] Quando objetivo estiver concluído e não reivindicado, botão muda para “Ir entregar a [NPC]” e emite pedido para aproximar/abrir conversa; não chamar `_claim` nem `claim_quest` diretamente do HUD.
 - [ ] Remover/desabilitar o caminho antigo de resgate direto sem remover a API de campanha usada por testes/saves.
 - [ ] Testar estado do botão, rótulo/destino do NPC, falha de navegação e atualização após reivindicação.
+- [ ] Botão de missão inicia autoquest e combate automático; ao atingir o alvo, automação para e navega até NPC responsável.
+- [ ] Ao chegar, abrir conversa sem reivindicar; confirmar concede uma vez, cancelar/Esc não concede nem reinicia o retorno automaticamente.
 
 ### Tarefa 5 — Regressão de campanha, diálogo e interação
 

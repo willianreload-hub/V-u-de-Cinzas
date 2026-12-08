@@ -75,6 +75,21 @@ func run() -> void:
 	var manager_script: Script = load("res://addons/dialogue_manager/dialogue_manager.gd")
 	var manager: Node = manager_script.new()
 	root.add_child(manager)
+	state.data.active_quest = "main_01"
+	state.data.quest = {"id": "main_01", "status": "completed", "claimed": false, "kills": 5}
+	var iara_context: Dictionary = NpcDialogue.context_for(state, CATALOG.npcs.iara)
+	check(bool(iara_context.quest_npc), "active quest giver is identified for delivery dialogue")
+	var iara_dialogue: DialogueResource = load(NpcDialogue.resource_path("iara")) as DialogueResource
+	var ready_line: DialogueLine = await manager.get_next_dialogue_line(iara_dialogue, "start", [iara_context])
+	check(ready_line != null and not ready_line.responses.is_empty(), "completed quest dialogue presents a delivery choice")
+	var ready_response: DialogueLine = await manager.get_next_dialogue_line(iara_dialogue, "quest_ready", [iara_context])
+	var has_claim_choice: bool = false
+	if ready_response != null:
+		for response: DialogueResponse in ready_response.responses:
+			if response.has_tag("claim"):
+				has_claim_choice = true
+	check(has_claim_choice, "delivery dialogue exposes a tagged explicit claim response")
+	state.data.quest.status = "active"
 	for npc_id: String in NPC_IDS:
 		var path: String = NpcDialogue.resource_path(npc_id)
 		var dialogue: DialogueResource = load(path) as DialogueResource

@@ -5,7 +5,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 $project = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$godot = Join-Path (Split-Path $project -Parent) "tools\godot\Godot_v4.7.2-stable_win64_console.exe"
+$godot = $env:GODOT_CONSOLE_PATH
+if ([string]::IsNullOrWhiteSpace($godot)) {
+	$godot = Join-Path (Split-Path $project -Parent) "tools\godot\Godot_v4.7.2-stable_win64_console.exe"
+}
 if (-not (Test-Path -LiteralPath $godot)) {
 	throw "Godot console executable not found: $godot"
 }
@@ -37,6 +40,7 @@ $parallel = @(
 	"test_gameplay.gd",
 	"test_ground.gd",
 	"test_iron.gd",
+	"test_navigation.gd",
 	"test_player_appearance.gd",
 	"test_skeletons.gd",
 	"test_status.gd",

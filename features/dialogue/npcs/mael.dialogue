@@ -7,8 +7,23 @@ Faroleiro Mael: Ouça a maré. Há ecos que não pertencem às ondas; esta noite
 		=> bounty_complete
 	=> bounty_active
 - O que há no farol?
+	if context.quest_npc:
+		if context.quest_status == "completed":
+			=> quest_ready
 	=> lighthouse
 - Preciso partir.
+	=> END
+
+~ quest_ready
+Faroleiro Mael: O eco foi contido. Deseja entregar a missão e receber a recompensa?
+- Entregar a missão e receber a recompensa. [#claim]
+	=> quest_delivered
+- Ainda não.
+	=> END
+
+~ quest_delivered
+Faroleiro Mael: A maré registrou seu feito. A recompensa é sua.
+- Até logo.
 	=> END
 
 ~ bounty_active

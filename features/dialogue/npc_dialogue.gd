@@ -36,6 +36,7 @@ static func context_for(state: CampaignState, npc: Dictionary) -> Dictionary:
 	return {
 		"npc_id": npc_id,
 		"npc_name": str(npc.get("name", "")),
+		"quest_npc": str(quest_definition.get("speaker", "")) == str(npc.get("name", "")),
 		"service": str(npc.get("service", "")),
 		"quest_id": quest_id,
 		"quest_status": str(quest.get("status", "active")),

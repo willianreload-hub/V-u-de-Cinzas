@@ -7,10 +7,25 @@ Vigia Iara: A cinza guarda a memória de cada juramento. As ruínas voltaram a s
 		=> bounty_complete
 	=> bounty_active
 - Fale do juramento perdido.
+	if context.quest_npc:
+		if context.quest_status == "completed":
+			=> quest_ready
 	=> quest
 - Quero ver os contratos.
 	=> service
 - Vou seguir meu caminho.
+	=> END
+
+~ quest_ready
+Vigia Iara: O objetivo foi cumprido. Deseja entregar o juramento e receber a recompensa?
+- Entregar a missão e receber a recompensa. [#claim]
+	=> quest_delivered
+- Ainda não.
+	=> END
+
+~ quest_delivered
+Vigia Iara: O juramento foi registrado. A recompensa está em suas mãos.
+- Até logo.
 	=> END
 
 ~ bounty_active

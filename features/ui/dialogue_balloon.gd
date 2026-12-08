@@ -5,6 +5,7 @@ extends CanvasLayer
 ## res://addons/dialogue_manager/LICENSE.md for the complete license notice.
 
 signal service_requested(service: String)
+signal claim_requested
 signal closed
 
 @export var next_action: StringName = &"ui_accept"
@@ -113,6 +114,8 @@ func _on_balloon_gui_input(event: InputEvent) -> void:
 
 func _on_response_selected(response: DialogueResponse) -> void:
 	if not _service_sent and is_instance_valid(response):
+		if response.has_tag("claim"):
+			claim_requested.emit()
 		var service: String = response.get_tag_value("service")
 		if not service.is_empty():
 			_service_sent = true

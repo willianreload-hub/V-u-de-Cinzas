@@ -1,6 +1,10 @@
 # Findings — Migração visual coordenada
 
 ## Estado para os próximos passos — 2026-12-07
+- Etapa A de navegação está implementada, ainda sem commit, na worktree `navigation-stage-a`/branch `feature/navigation-stage-a`; etapas de missão e UI permanecem futuras.
+- Verificação atual: navegação 10 checks, ambiente 37, gameplay 184; runner completo serial `-MaxParallel 1 -TimeoutSeconds 180`: 25 suítes, 0 falhas, 171,7 s. O runner precisa de `GODOT_CONSOLE_PATH` porque o binário Godot está fora da árvore. `-MaxParallel 2/3` apresentou timeout intermitente em suíte serial sob concorrência; repetição serial passou. `test_world_state.gd` também passou isoladamente (150 checks).
+- Bake global observado: 201 polígonos no teste focado mais recente, 120,6 ms; rota praça→vale de 55,0 m e rota da abertura da muralha verificadas em teste. Aproximação do jogador a ponto de interação do NPC validada em teste de ambiente.
+- Captura/inspeção visual em runtime continua pendente. As medições observadas podem variar entre execuções; não tratar 137,5 ms como garantia de desempenho.
 - A migração visual e a revisão de legibilidade/UI descritas em `progress.md` estão concluídas; a regressão mais recente passou em 24 suítes.
 - O roteiro principal está em `task_plan.md`; a solicitação mais recente tem três planos focados listados abaixo e deve ser tratada antes da iniciativa LAN histórica.
 - A revisão tipográfica final teve testes focados de ambiente (33), diálogo (291) e gameplay (183), sem falhas.

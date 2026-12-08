@@ -34,22 +34,46 @@ func run() -> void:
 	game.target = null
 	game._refresh_enemy_nameplates()
 	check(not far_enemy.nameplate.visible, "distant enemy nameplates stay quiet until near the player")
-	far_enemy.position = game.player.position + Vector3(0, 0, 8)
+	check(far_enemy.nameplate.outline_size >= 5, "enemy nameplates use a heavier outline for contrast")
+	far_enemy.position = game.player.position + Vector3(0, 0, 6.5)
 	game._refresh_enemy_nameplates()
-	check(far_enemy.nameplate.visible, "near enemy nameplate reveals its title and health")
+	check(far_enemy.nameplate.visible, "near enemy nameplate reveals its larger title and health")
 	far_enemy.position = game.player.position + Vector3(0, 0, 40)
 	game.target = far_enemy
 	game._refresh_enemy_nameplates()
 	check(far_enemy.nameplate.visible, "explicit target remains identified beyond the proximity range")
 	game.target = null
 	game._refresh_enemy_nameplates()
-	game._sync_character()
+	game._refresh_npc_nameplates()
+	var quest_giver: Dictionary = {}
+	for npc: Dictionary in game.npcs:
+		if str(npc.get("id", "")) == "iara":
+			quest_giver = npc
+			break
+	check(not quest_giver.is_empty(), "active quest giver NPC is present")
+	if not quest_giver.is_empty():
+		var giver_label: RichText3D = quest_giver.get("label")
+		check(giver_label.visible and giver_label.text.contains("MISSÃO"), "active quest giver displays a visible mission marker")
+	game.hud.refresh()
+	check(game.hud.subtitle.text.contains("NPC: Vigia Iara"), "HUD identifies the active quest giver when off-screen")
+	check(game.hud.travel_button.visible and game.hud.travel_button.size_flags_horizontal == Control.SIZE_EXPAND_FILL, "quest route button remains visible and fills its card")
+	check(not game.hud.claim.visible, "quest card does not show a duplicate reward button")
 	game.set_physics_process(false)
 	for enemy: CombatActor in game.enemies:
 		enemy.set_physics_process(false)
 	game.player.position = Vector3(0, 0, 5)
 	await process_frame
+	game.quest_auto_active = true
+	game.auto_combat = true
+	for _kill: int in game.session.view().quest_target:
+		game.session.reward_enemy(false, "raider", false)
+		game._update_autoquest_completion()
+	check(game.quest_returning and not game.auto_combat, "autoquest stops combat and starts return as soon as the kill target is met")
+	check(game.target == null and game.approach_destination.is_finite(), "autoquest clears its combat target and sets a valid NPC return route")
+	game.state.new_campaign()
+	game._sync_character()
 	check(game.ready_to_play and game.enemies.size() == 28, "world and twenty-eight enemies initialized")
+	check(game.player.navigation_agent != null and game.enemies[0].navigation_agent != null, "player and enemies own navigation agents")
 	check(game._region_ambience("Pouso da Bruma") == &"forest_night" and game._region_surface("Pouso da Bruma") == &"stone", "village uses forest ambience and stone footsteps")
 	check(game._region_ambience("Ruínas do Juramento") == &"forest_night" and game._region_surface("Ruínas do Juramento") == &"stone", "ruins use forest ambience and stone footsteps")
 	check(game._region_ambience("Vale das Cinzas") == &"forest_night" and game._region_surface("Vale das Cinzas") == &"dirt", "vale uses forest ambience and dirt footsteps")
@@ -407,7 +431,7 @@ func run() -> void:
 	check(bool(scout.get_meta("aggroed", false)), "enemy wakes inside its aggro radius")
 	scout.position = scout.spawn_position + Vector3(0, 0, 40)
 	game._update_enemy_ai(scout, 0.1)
-	check(not bool(scout.get_meta("aggroed", false)) and scout.desired_direction.dot((scout.spawn_position - scout.position).normalized()) > 0.9, "enemy abandons the chase past its leash")
+	check(bool(scout.get_meta("aggroed", false)) and bool(scout.get_meta("returning_to_spawn", false)) and scout.navigation_active, "enemy returns by navmesh after crossing its leash and clears aggro at spawn")
 	game.player.status.apply("burn", 2.0, 1.0)
 	game.hud.update_status(game.player.status.summary())
 	check(game.hud.status_label.text.contains("queimando"), "hud shows player status")

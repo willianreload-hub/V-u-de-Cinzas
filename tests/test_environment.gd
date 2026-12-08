@@ -77,6 +77,14 @@ func run() -> void:
 		check(is_instance_valid(game.active_dialogue_balloon) and not game.hud.notice.visible, "dialogue hides transient HUD notices")
 		game._close_dialogue()
 		check(not game.hud.dialogue_active, "closing dialogue restores HUD notice mode")
+		var approach_npc: Node3D = nearby_npc.get("node")
+		var approach_point: Vector3 = game._npc_approach_point(approach_npc)
+		var approach_start: Vector3 = game.player.global_position
+		game.player.navigate_to(approach_point)
+		for step: int in 45:
+			await physics_frame
+		check(game.player.global_position.distance_to(approach_start) > 0.5 and game.player.global_position.distance_to(approach_point) < 1.1, "the player follows a navigable approach point instead of the NPC center")
+		game.player.stop_navigation()
 	var trees: Array[Node] = get_nodes_in_group("environment_trees")
 	var rocks: Array[Node] = get_nodes_in_group("environment_rocks")
 	var cover: Array[Node] = get_nodes_in_group("environment_cover")
@@ -203,7 +211,10 @@ func run() -> void:
 		if villager.model == null or villager.anim == null or villager.anim.current_animation != "UAL_Idle":
 			idle_ok = false
 	check(idle_ok, "ambient villagers idle with the retargeted UAL Standard library")
-	check(NavigationServer3D.map_get_iteration_id(game.get_world_3d().navigation_map) > 0, "plaza navigation mesh reaches the server")
+	check(game.world_builder.navigation_ready and game.world_builder.navigation_bake_count == 1, "the world navigation mesh is baked once")
+	check(NavigationServer3D.map_get_iteration_id(game.get_world_3d().navigation_map) > 0, "global navigation map reaches the server")
+	var vale_point: Vector3 = NavigationServer3D.map_get_closest_point(game.get_world_3d().navigation_map, Vector3(0, 0, -50))
+	check(vale_point.distance_to(Vector3(0, 0, -50)) <= 2.0, "vale mission ground belongs to the global navigation mesh")
 	var walker: VillagerLite = villagers[0]
 	var start: Vector3 = walker.global_position
 	walker._timer = 0.0
@@ -211,6 +222,10 @@ func run() -> void:
 		await physics_frame
 	check(walker.global_position.distance_to(start) > 0.15, "a villager follows the navmesh: %.3f m" % walker.global_position.distance_to(start))
 	check(game.npcs.size() == 6, "six service npcs remain in the world")
+	if not game.npcs.is_empty():
+		var first_npc: Node3D = game.npcs[0].get("node")
+		var approach: Vector3 = game._npc_approach_point(first_npc)
+		check(approach.distance_to(first_npc.global_position) <= 3.5, "service NPC has a reachable interaction approach point")
 	var npc_ok: bool = true
 	var tinted: bool = false
 	for npc: Dictionary in game.npcs:

@@ -77,6 +77,10 @@ var materials: Dictionary = {}
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var plaza: Node3D
 var window_glass: StandardMaterial3D
+var navigation_region: NavigationRegion3D
+var navigation_ready: bool = false
+var navigation_bake_ms: float = 0.0
+var navigation_bake_count: int = 0
 
 func build() -> void:
 	rng.seed = 8142
@@ -152,6 +156,7 @@ func build() -> void:
 	_build_forge()
 	_build_market_goods()
 	_build_villagers()
+	_build_navigation()
 	var shrine: MeshInstance3D = MeshInstance3D.new()
 	var ring: TorusMesh = TorusMesh.new()
 	ring.inner_radius = 1.2
@@ -606,15 +611,6 @@ func _grounded_prop(prop: PackedScene, point: Vector3, yaw: float, node_name: St
 	return node
 
 func _build_villagers() -> void:
-	var region: NavigationRegion3D = NavigationRegion3D.new()
-	region.name = "PlazaNavigation"
-	var navmesh: NavigationMesh = NavigationMesh.new()
-	navmesh.vertices = PackedVector3Array([
-		Vector3(-13, 0, -2), Vector3(-13, 0, 22), Vector3(13, 0, 22), Vector3(13, 0, -2)
-	])
-	navmesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
-	region.navigation_mesh = navmesh
-	add_child(region)
 	for i: int in VILLAGER_POINTS.size():
 		var villager: VillagerLite = VILLAGER_SCENE.instantiate()
 		villager.name = "AmbientVillager%d" % (i + 1)
@@ -626,6 +622,30 @@ func _build_villagers() -> void:
 		villager.rotation.y = atan2(-VILLAGER_POINTS[i].x, -VILLAGER_POINTS[i].z)
 		villager.add_to_group("ambient_villagers")
 		add_child(villager)
+
+func _build_navigation() -> void:
+	navigation_ready = false
+	navigation_region = NavigationRegion3D.new()
+	navigation_region.name = "WorldNavigation"
+	var navmesh: NavigationMesh = NavigationMesh.new()
+	navmesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_ROOT_NODE_CHILDREN
+	navmesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	navmesh.geometry_collision_mask = 1
+	navmesh.agent_radius = 0.5
+	navmesh.agent_height = 2.0
+	navmesh.agent_max_climb = 0.25
+	navmesh.cell_size = 0.25
+	navmesh.cell_height = 0.25
+	navmesh.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_MONOTONE
+	navigation_region.navigation_mesh = navmesh
+	add_child(navigation_region)
+	var started_usec: int = Time.get_ticks_usec()
+	var source_geometry: NavigationMeshSourceGeometryData3D = NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(navmesh, source_geometry, self)
+	NavigationServer3D.bake_from_source_geometry_data(navmesh, source_geometry)
+	navigation_bake_ms = float(Time.get_ticks_usec() - started_usec) / 1000.0
+	navigation_bake_count += 1
+	navigation_ready = not navmesh.get_vertices().is_empty()
 
 func _first_mesh(node: Node) -> MeshInstance3D:
 	if node is MeshInstance3D and node.mesh != null:

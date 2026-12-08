@@ -4,13 +4,13 @@
 Concluir a estabilização solo com evidência de fricção real e, só depois, implementar uma fatia mínima de co-op LAN host-authoritative. Preservar gameplay, campanha, saves, builds existentes e créditos.
 
 ## Estado atual
-- Nova solicitação (2026-12-07): especificação e kit PNG recebidos; planos de execução separados aguardando revisão: `docs/superpowers/plans/2026-12-07-navigation.md`, `docs/superpowers/plans/2026-12-07-missions-npc-interaction.md`, `docs/superpowers/plans/2026-12-07-inventory-hud-ui.md`.
+- Nova solicitação (2026-12-07): especificação e kit PNG recebidos; planos de execução separados em `docs/superpowers/plans/2026-12-07-navigation.md`, `docs/superpowers/plans/2026-12-07-missions-npc-interaction.md` e `docs/superpowers/plans/2026-12-07-inventory-hud-ui.md`.
 - Escopo proposto: navegação NavMesh para inimigos e clique até qualquer NPC; marcador e entrega confirmada de missão; cores/ícones/menu contextual na mochila e janelas compactas no padrão visual NightsCrow.
-- Nenhuma implementação de produção dessa solicitação foi iniciada. O ZIP foi auditado em scratch; próximo passo é revisar/aprovar os planos e então iniciar a etapa A. Sem subagentes, conforme restrição do projeto.
+- Etapa A (navegação) implementada na worktree/branch `feature/navigation-stage-a`, ainda sem commit. NavMesh global, auto navegação do jogador/NPC e perseguição/retorno de inimigos; testes focados e regressão concluídos. Captura visual da rota/interação ainda pendente. Etapas de missões e UI continuam planejadas, não iniciadas. O ZIP permanece somente auditado em scratch.
 - Migração visual dos personagens, ambiente, animações e integração Bone Cloth concluída.
 - RichText3D, HUD, diálogo modal e revisão em 1280×800/960×600 concluídos.
-- Regressão mais recente: 24 suítes sem falhas; após o último ajuste tipográfico, testes focados de ambiente, diálogo e gameplay passaram (507 checks no total após a cobertura do modo modal).
-- Sem repositório Git. Não sobrescrever saves nem builds existentes; saídas de QA devem ter nomes exclusivos.
+- Regressão prévia: 24 suítes sem falhas; regressão atual da etapa A: 25 suítes, 0 falhas, via `GODOT_CONSOLE_PATH=...; .\tools\run_tests.ps1 -MaxParallel 1 -TimeoutSeconds 180`.
+- A worktree usa Git; manter mudanças isoladas e não sobrescrever saves/builds. Não houve commit/push nesta etapa.
 - Referência de escopo e arquitetura: `docs/superpowers/specs/2026-12-06-conclusao-projeto-design.md` e `docs/superpowers/plans/2026-12-06-conclusao-projeto.md`.
 
 ## Restrições

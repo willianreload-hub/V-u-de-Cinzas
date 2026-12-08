@@ -7,10 +7,25 @@ Batedor Orin: O vale cheira a ferro molhado. A cripta abriu antes da hora, e o C
 		=> bounty_complete
 	=> bounty_active
 - O que aconteceu na cripta?
+	if context.quest_npc:
+		if context.quest_status == "completed":
+			=> quest_ready
 	=> crypt
 - Conte sobre o vale.
 	=> valley
 - Preciso ir.
+	=> END
+
+~ quest_ready
+Batedor Orin: Você cumpriu o que prometeu. Deseja entregar a missão e receber a recompensa?
+- Entregar a missão e receber a recompensa. [#claim]
+	=> quest_delivered
+- Ainda não.
+	=> END
+
+~ quest_delivered
+Batedor Orin: O registro está fechado. A recompensa é sua.
+- Até logo.
 	=> END
 
 ~ bounty_active

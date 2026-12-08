@@ -9,8 +9,8 @@ const WORLD_EVENTS: Array[Dictionary] = [
 	{"title": "Maré de cinzas", "description": "os ecos ferem com mais força", "damage": 1.25, "aggro": 1.2, "duration": 45.0},
 	{"title": "Bruma faminta", "description": "as criaturas farejam mais longe", "damage": 1.1, "aggro": 1.6, "duration": 45.0}
 ]
-const NAMEPLATE_RANGE: float = 12.0
-const ELITE_NAMEPLATE_RANGE: float = 20.0
+const NAMEPLATE_RANGE: float = 7.0
+const ELITE_NAMEPLATE_RANGE: float = 13.0
 
 @export var persistence_enabled: bool = true
 
@@ -44,6 +44,12 @@ var skill_cooldowns: Dictionary = {}
 var pending_splash: Array[Dictionary] = []
 var pending_effect: Dictionary = {}
 var npcs: Array[Dictionary] = []
+var world_builder: WorldBuilder
+var approach_npc: Dictionary = {}
+var approach_destination: Vector3 = Vector3.ZERO
+var quest_auto_active: bool = false
+var quest_returning: bool = false
+var quest_inventory_blocked_notified: bool = false
 var active_dialogue_balloon: Node
 var world_event_active: bool = false
 var world_event_index: int = 0
@@ -62,9 +68,9 @@ func _ready() -> void:
 	combat_rng.randomize()
 	state = session.state
 	var valid_save: bool = session.start_or_resume() if persistence_enabled else true
-	var landscape: WorldBuilder = WorldBuilder.new()
-	add_child(landscape)
-	landscape.build()
+	world_builder = WorldBuilder.new()
+	add_child(world_builder)
+	world_builder.build()
 	controls = GameInput.new()
 	add_child(controls)
 	controls.command.connect(_command)
@@ -107,6 +113,7 @@ func _ready() -> void:
 	hud.auto_requested.connect(_set_auto)
 	hud.class_requested.connect(_switch_class)
 	hud.travel_requested.connect(_travel)
+	hud.quest_follow_requested.connect(_follow_quest)
 	hud.menu_requested.connect(_return_to_menu)
 	player.health.changed.connect(hud.update_health)
 	session.changed.connect(_sync_character)
@@ -207,6 +214,18 @@ func _spawn_npcs() -> void:
 		actor.name = "NPC_" + id
 		add_child(actor)
 		actor.position = definition.get("at", Vector3.ZERO)
+		var interaction_area: Area3D = Area3D.new()
+		interaction_area.name = "InteractionArea"
+		interaction_area.collision_layer = 4
+		interaction_area.collision_mask = 0
+		var interaction_shape: CollisionShape3D = CollisionShape3D.new()
+		var interaction_sphere: SphereShape3D = SphereShape3D.new()
+		interaction_sphere.radius = 0.9
+		interaction_shape.shape = interaction_sphere
+		interaction_shape.position.y = 1.0
+		interaction_area.add_child(interaction_shape)
+		interaction_area.set_meta("npc_id", id)
+		actor.add_child(interaction_area)
 		var villager: Node3D = VILLAGER_MODEL.instantiate()
 		villager.name = "Villager"
 		villager.rotation.y = atan2(-actor.position.x, -actor.position.z)
@@ -224,11 +243,11 @@ func _spawn_npcs() -> void:
 			str(definition.get("title", ""))
 		]
 		label.font = UIStyle.BODY
-		label.font_size = 44
-		label.outline_size = 2
+		label.font_size = 58
+		label.outline_size = 5
 		label.outline_color = UIStyle.INK
-		label.size = Vector2(3.2, 1.35)
-		label.text_width = 340
+		label.size = Vector2(5.0, 2.2)
+		label.text_width = 560
 		label.billboard_mode = 2
 		var label_material: StandardMaterial3D = label.material_override
 		label_material.no_depth_test = true
@@ -287,10 +306,38 @@ func _nearest_npc() -> Dictionary:
 
 func _refresh_npc_nameplates() -> void:
 	var nearest: Dictionary = _nearest_npc()
+	var quest_npc_id: String = _active_quest_npc_id()
+	var quest_complete: bool = str(state.data.quest.get("status", "")) == "completed"
 	for npc: Dictionary in npcs:
 		var label: RichText3D = npc.get("label")
 		if is_instance_valid(label):
-			label.visible = not nearest.is_empty() and str(nearest.get("id", "")) == str(npc.get("id", ""))
+			var is_nearest: bool = not nearest.is_empty() and str(nearest.get("id", "")) == str(npc.get("id", ""))
+			var is_quest_npc: bool = str(npc.get("id", "")) == quest_npc_id
+			label.text = _npc_nameplate_text(npc, is_quest_npc, quest_complete)
+			label.visible = is_nearest or is_quest_npc
+
+func _active_quest_npc_id() -> String:
+	var quest: Dictionary = CATALOG.quest(str(state.data.get("active_quest", "")))
+	var speaker: String = str(quest.get("speaker", ""))
+	for id: String in CATALOG.npcs:
+		if str(CATALOG.npcs[id].get("name", "")) == speaker:
+			return id
+	return ""
+
+func _active_quest_npc() -> Dictionary:
+	var id: String = _active_quest_npc_id()
+	for npc: Dictionary in npcs:
+		if str(npc.get("id", "")) == id:
+			return npc
+	return {}
+
+func _npc_nameplate_text(npc: Dictionary, quest_giver: bool, complete: bool) -> String:
+	var marker: String = ""
+	if quest_giver:
+		marker = "\n[color=#ffe08a][font_size=38][b]%s[/b][/font_size][/color]" % ("!  ENTREGA" if complete else "◆  MISSÃO")
+	return "[center][color=#fff0d0][b][font_size=52]%s[/font_size][/b][/color]\n[color=#e2edf2][font_size=38]%s[/font_size][/color]\n[color=#a8e6ca][font_size=36]E · falar[/font_size][/color]%s[/center]" % [
+		str(npc.get("name", "")), str(npc.get("title", "")), marker
+	]
 
 func _talk() -> void:
 	if player.position.distance_to(ARENA_ORIGIN) <= 4.0:
@@ -300,6 +347,11 @@ func _talk() -> void:
 		return
 	var npc: Dictionary = _nearest_npc()
 	if npc.is_empty() or player.health.current <= 0:
+		return
+	_talk_to_npc(npc)
+
+func _talk_to_npc(npc: Dictionary) -> void:
+	if is_instance_valid(active_dialogue_balloon) or npc.is_empty() or player.health.current <= 0:
 		return
 	var dialogue_path: String = NpcDialogue.resource_path(str(npc.get("id", "")))
 	if dialogue_path.is_empty() or not ResourceLoader.exists(dialogue_path):
@@ -322,7 +374,17 @@ func _talk() -> void:
 		return
 	hud.set_dialogue_active(true)
 	active_dialogue_balloon.service_requested.connect(_on_dialogue_service_requested.bind(str(npc.get("id", ""))))
+	active_dialogue_balloon.claim_requested.connect(_on_dialogue_claim_requested.bind(str(npc.get("id", ""))))
 	active_dialogue_balloon.closed.connect(_on_dialogue_closed.bind(active_dialogue_balloon))
+
+func _on_dialogue_claim_requested(npc_id: String) -> void:
+	var expected_id: String = _active_quest_npc_id()
+	if npc_id != expected_id or not bool(session.view().claim_enabled):
+		return
+	session.claim_quest()
+	quest_auto_active = false
+	quest_returning = false
+	hud.show_notice("Missão entregue. Recompensa registrada.")
 
 func _on_dialogue_service_requested(service: String, npc_id: String) -> void:
 	if not CATALOG.npcs.has(npc_id):
@@ -438,6 +500,8 @@ func _abort_arena() -> void:
 func _physics_process(delta: float) -> void:
 	if not ready_to_play:
 		return
+	if not world_builder.navigation_ready or NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map) == 0:
+		return
 	flight.set_descend(controls.descend_held())
 	flight.tick(delta, player.is_on_floor())
 	gliding = flight.is_gliding()
@@ -462,16 +526,52 @@ func _physics_process(delta: float) -> void:
 	var direction: Vector3 = controls.direction()
 	if player.status.is_stunned():
 		direction = Vector3.ZERO
+	if direction.length_squared() > 0.0:
+		traveling = false
+		quest_auto_active = false
+		quest_returning = false
+		approach_npc.clear()
+		player.stop_navigation()
+	_update_autoquest_completion()
 	if player.health.current > 0:
 		if direction.length_squared() > 0:
 			traveling = false
 		elif traveling:
-			var difference: Vector3 = destination - player.position
-			difference.y = 0
-			if difference.length() > 0.6:
-				direction = difference.normalized()
-			else:
+			player.navigate_to(destination)
+			if player.navigation_finished():
 				traveling = false
+				player.stop_navigation()
+				if quest_auto_active and not quest_returning:
+					auto_combat = true
+					hud.auto_enabled = true
+					hud.auto_button.text = "5  Auto: ligado"
+		elif not approach_npc.is_empty():
+			var npc_node: Node3D = approach_npc.get("node")
+			if not is_instance_valid(npc_node):
+				approach_npc.clear()
+				player.stop_navigation()
+			elif player.position.distance_to(npc_node.position) <= 4.0:
+				player.stop_navigation()
+				var npc_to_talk: Dictionary = approach_npc
+				approach_npc.clear()
+				player.face(npc_node.position)
+				_talk_to_npc(npc_to_talk)
+			else:
+				player.navigate_to(approach_destination)
+		elif quest_returning:
+			var quest_npc: Dictionary = _active_quest_npc()
+			var quest_node: Node3D = quest_npc.get("node")
+			if not is_instance_valid(quest_node):
+				quest_returning = false
+				quest_auto_active = false
+			elif player.position.distance_to(quest_node.position) <= 4.0:
+				player.stop_navigation()
+				quest_returning = false
+				quest_auto_active = false
+				player.face(quest_node.position)
+				_talk_to_npc(quest_npc)
+			else:
+				player.navigate_to(approach_destination)
 		elif auto_combat:
 			if not is_instance_valid(target) or target.health.current <= 0:
 				target = _nearest_enemy()
@@ -510,6 +610,7 @@ func _update_enemy_ai(enemy: CombatActor, delta: float) -> void:
 	if not is_instance_valid(enemy) or enemy.health.current <= 0:
 		return
 	if not _enemy_awake(enemy):
+		enemy.stop_navigation()
 		enemy.desired_direction = Vector3.ZERO
 		return
 	if enemy.status.is_stunned():
@@ -520,9 +621,19 @@ func _update_enemy_ai(enemy: CombatActor, delta: float) -> void:
 	var home_distance: float = home.length()
 	var leash: float = float(enemy.get_meta("leash", 16.0))
 	if home_distance > leash:
-		enemy.set_meta("aggroed", false)
-		enemy.desired_direction = home.normalized()
+		enemy.set_meta("returning_to_spawn", true)
+		enemy.navigate_to(enemy.spawn_position)
+		enemy.desired_direction = Vector3.ZERO
 		return
+	if bool(enemy.get_meta("returning_to_spawn", false)):
+		if home_distance > 0.55:
+			enemy.navigate_to(enemy.spawn_position)
+			enemy.desired_direction = Vector3.ZERO
+			return
+		enemy.set_meta("returning_to_spawn", false)
+		enemy.set_meta("aggroed", false)
+		enemy.set_meta("telegraph_time", 0.0)
+		enemy.stop_navigation()
 	var difference: Vector3 = player.position - enemy.position
 	difference.y = 0
 	var aggro: float = float(enemy.get_meta("aggro", 7.0))
@@ -533,15 +644,22 @@ func _update_enemy_ai(enemy: CombatActor, delta: float) -> void:
 		aggroed = true
 		enemy.set_meta("aggroed", true)
 	if aggroed and (player.health.current <= 0 or difference.length() > leash * 1.4):
-		aggroed = false
-		enemy.set_meta("aggroed", false)
-		enemy.set_meta("telegraph_time", 0.0)
+		enemy.set_meta("returning_to_spawn", true)
+		enemy.navigate_to(enemy.spawn_position)
+		enemy.desired_direction = Vector3.ZERO
+		return
 	if not aggroed:
-		enemy.desired_direction = home.normalized() if home_distance > 0.5 else Vector3.ZERO
+		if home_distance > 0.5:
+			enemy.navigate_to(enemy.spawn_position)
+		else:
+			enemy.stop_navigation()
+		enemy.desired_direction = Vector3.ZERO
 		return
 	if difference.length() > 2.0:
-		enemy.desired_direction = difference.normalized()
+		enemy.navigate_to(player.position)
+		enemy.desired_direction = Vector3.ZERO
 		return
+	enemy.stop_navigation()
 	enemy.desired_direction = Vector3.ZERO
 	if enemy.visual.attacking or enemy.attack.cooldown > 0.0:
 		return
@@ -1005,6 +1123,7 @@ func _enemy_died(enemy: CombatActor) -> void:
 	enemy.set_meta("telegraph_time", 0.0)
 	var elite: bool = bool(enemy.get_meta("elite", false))
 	var rewarded: bool = session.reward_enemy(enemy.boss, str(enemy.get_meta("archetype", "")), elite)
+	_update_autoquest_completion()
 	if player.health.current > 0:
 		player.health.heal(22)
 	if elite and rewarded:
@@ -1037,12 +1156,14 @@ func _respawn_enemy(enemy: CombatActor) -> void:
 	if not is_instance_valid(enemy):
 		return
 	enemy.position = enemy.spawn_position
+	enemy.stop_navigation()
 	enemy.visible = true
 	var archetype: Dictionary = CATALOG.enemy(str(enemy.get_meta("archetype", "raider")))
 	enemy.damage = int(archetype.get("damage", 11))
 	enemy.speed = float(archetype.get("speed", 2.8))
 	enemy.set_meta("phase_index", 0)
 	enemy.set_meta("aggroed", false)
+	enemy.set_meta("returning_to_spawn", false)
 	enemy.set_meta("telegraph_time", 0.0)
 	enemy.set_meta("attack_effect", archetype.get("effect", {}))
 	enemy.status.clear()
@@ -1070,6 +1191,8 @@ func _player_died() -> void:
 	hud.show_notice("Você caiu. Retornando ao pouso; sem perda de progresso neste protótipo.")
 	await _create_respawn_timer(2.0).timeout
 	player.position = Vector3(0, 0, 5)
+	player.stop_navigation()
+	approach_npc.clear()
 	var player_character: Dictionary = state.world.character()
 	player.configure(
 		str(CATALOG.classes[state.data.class_id].model),
@@ -1128,11 +1251,18 @@ func _switch_class(id: String) -> void:
 func _travel(place: String) -> void:
 	if player.health.current <= 0:
 		return
+	traveling = false
+	quest_auto_active = false
+	quest_returning = false
+	approach_npc.clear()
+	player.stop_navigation()
 	flight.reset()
 	player.visual.rotation.x = 0.0
 	player.visual.rotation.z = 0.0
 	if place == "home":
 		player.position = Vector3(0, 0, 5)
+		player.stop_navigation()
+		approach_npc.clear()
 		player.attack.cancel()
 		player.health.restore()
 		player.status.clear()
@@ -1172,7 +1302,98 @@ func _travel(place: String) -> void:
 
 func _set_auto(enabled: bool) -> void:
 	auto_combat = enabled
+	if not enabled:
+		quest_auto_active = false
+		quest_returning = false
 	traveling = false
+	approach_npc.clear()
+	player.stop_navigation()
+
+func _follow_quest(place: String) -> void:
+	if player.health.current <= 0 or bool(state.data.quest.get("claimed", false)):
+		return
+	quest_auto_active = true
+	quest_returning = false
+	quest_inventory_blocked_notified = false
+	auto_combat = false
+	hud.auto_enabled = false
+	hud.auto_button.text = "5  Auto: desligado"
+	traveling = false
+	approach_npc.clear()
+	player.stop_navigation()
+	if bool(session.view().claim_enabled):
+		_begin_quest_return()
+		return
+	match place:
+		"boss": destination = Vector3(0, 0, -26)
+		"vale": destination = Vector3(0, 0, -50)
+		"dungeon": destination = Vector3(0, 0, -72)
+		"coast": destination = Vector3(0, 0, -104)
+		"lighthouse": destination = Vector3(0, 0, -140)
+		_: destination = Vector3(0, 0, -14)
+	traveling = true
+	hud.close_panel()
+
+func _update_autoquest_completion() -> void:
+	if not quest_auto_active or quest_returning:
+		return
+	var current_view: CampaignView = session.view()
+	# Use the objective counter as the stop condition. The reward-ready flag
+	# is presentation state and must never allow auto-combat to continue.
+	if current_view.quest_progress >= current_view.quest_target:
+		_begin_quest_return()
+		return
+	if current_view.quest_objective != "collection":
+		return
+	for item: Dictionary in current_view.owned_items:
+		var item_id: String = str(item.get("definition", ""))
+		if not bool(item.get("equipped", false)) and not current_view.item_collection.has(item_id):
+			var item_name: String = str(item.get("name", "item pendente"))
+			if session.register_item(int(item.get("uid", -1))):
+				hud.show_notice("%s registrado automaticamente; uma cópia foi consumida. Retornando à Vigia Iara." % item_name)
+				if bool(session.view().claim_enabled):
+					_begin_quest_return()
+				return
+	if current_view.owned_items.size() >= current_view.bag_capacity and not quest_inventory_blocked_notified:
+		auto_combat = false
+		hud.auto_enabled = false
+		hud.auto_button.text = "5  Auto: desligado"
+		target = null
+		player.attack.cancel()
+		player.stop_navigation()
+		quest_inventory_blocked_notified = true
+		hud.show_notice("Inventário cheio. Libere um espaço para continuar a autoquest da relíquia.")
+
+func _begin_quest_return() -> void:
+	if quest_returning:
+		return
+	var npc: Dictionary = _active_quest_npc()
+	var node: Node3D = npc.get("node")
+	if not is_instance_valid(node):
+		auto_combat = false
+		hud.auto_enabled = false
+		hud.auto_button.text = "5  Auto: desligado"
+		target = null
+		player.attack.cancel()
+		player.stop_navigation()
+		quest_auto_active = false
+		return
+	quest_returning = true
+	traveling = false
+	auto_combat = false
+	hud.auto_enabled = false
+	hud.auto_button.text = "5  Auto: desligado"
+	target = null
+	player.attack.cancel()
+	player.stop_navigation()
+	var point: Vector3 = _npc_approach_point(node)
+	if not point.is_finite():
+		quest_returning = false
+		quest_auto_active = false
+		hud.show_notice("Não foi possível encontrar uma rota de retorno a %s." % str(npc.get("name", "quem solicitou")))
+		return
+	approach_destination = point
+	hud.show_notice("Objetivo concluído. Retornando a %s para entregar a missão." % str(npc.get("name", "quem solicitou")))
 
 func _command(action: String) -> void:
 	match action:
@@ -1198,13 +1419,83 @@ func _command(action: String) -> void:
 				hud.close_panel()
 
 func _world_click(point: Vector2) -> void:
+	traveling = false
+	approach_npc.clear()
+	player.stop_navigation()
 	var start: Vector3 = camera.project_ray_origin(point)
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(start, start + camera.project_ray_normal(point) * 150.0, 2)
+	var finish: Vector3 = start + camera.project_ray_normal(point) * 150.0
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(start, finish, 6)
 	query.exclude = [player.get_rid()]
+	query.collide_with_areas = true
 	var result: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	if result.get("collider") is CombatActor:
 		target = result.collider
 		_attack(false)
+		return
+	var collider: Object = result.get("collider")
+	if collider is Area3D and collider.has_meta("npc_id"):
+		var npc_id: String = str(collider.get_meta("npc_id"))
+		for npc: Dictionary in npcs:
+			if str(npc.get("id", "")) == npc_id:
+				var node: Node3D = npc.get("node")
+				if player.position.distance_to(node.position) <= 4.0:
+					player.face(node.position)
+					_talk_to_npc(npc)
+					return
+				var point_of_approach: Vector3 = _npc_approach_point(node)
+				if not is_finite(point_of_approach.x) or point_of_approach.distance_to(node.global_position) > 3.5:
+					hud.show_notice("Não há um caminho livre até %s." % str(npc.get("name", "este personagem")))
+					return
+				approach_npc = npc
+				approach_destination = point_of_approach
+				return
+	query = PhysicsRayQueryParameters3D.create(start, finish, 1)
+	query.exclude = [player.get_rid()]
+	result = get_world_3d().direct_space_state.intersect_ray(query)
+	if result.is_empty() or player.health.current <= 0:
+		return
+	var nav_point: Vector3 = NavigationServer3D.map_get_closest_point(
+		get_world_3d().navigation_map,
+		result.position
+	)
+	var route: PackedVector3Array = NavigationServer3D.map_get_path(
+		get_world_3d().navigation_map,
+		player.global_position,
+		nav_point,
+		true
+	)
+	if nav_point.distance_to(result.position) > 2.0 or route.size() < 2:
+		hud.show_notice("Não há uma rota navegável até esse ponto.")
+		return
+	destination = nav_point
+	traveling = true
+
+func _npc_approach_point(npc: Node3D) -> Vector3:
+	if not is_instance_valid(npc):
+		return Vector3.INF
+	var map: RID = get_world_3d().navigation_map
+	var directions: Array[Vector3] = [
+		Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1),
+		Vector3(0.707, 0, 0.707), Vector3(-0.707, 0, 0.707),
+		Vector3(0.707, 0, -0.707), Vector3(-0.707, 0, -0.707)
+	]
+	var best: Vector3 = Vector3.INF
+	var best_distance: float = INF
+	for offset: Vector3 in directions:
+		var candidate: Vector3 = npc.global_position + offset * 2.2
+		var projected: Vector3 = NavigationServer3D.map_get_closest_point(map, candidate)
+		if projected.distance_to(candidate) > 1.0:
+			continue
+		var path: PackedVector3Array = NavigationServer3D.map_get_path(map, player.global_position, projected, true)
+		if path.size() < 2:
+			continue
+		var distance: float = 0.0
+		for index: int in range(1, path.size()):
+			distance += path[index - 1].distance_to(path[index])
+		if distance < best_distance:
+			best = projected
+			best_distance = distance
+	return best
 
 func _return_to_menu() -> void:
 	if ready_to_play:

@@ -1,6 +1,10 @@
 # Progress — Migração visual coordenada
 
 ## Design em andamento — navegação, missões e UI (2026-12-07)
+- **Etapa A — navegação implementada, não commitada**, na branch/worktree `feature/navigation-stage-a`. A NavMesh global estática é preparada uma vez; última execução focada produziu 201 polígonos e bake em 120,6 ms (medições variam por execução). Jogador e inimigos usam `NavigationAgent3D`; clique de mundo aproxima/interage com NPC, entrada manual cancela auto navegação, e inimigos perseguem/retornam ao spawn pela malha. Inimigos continuam usando o fluxo de combate existente.
+- Verificação da etapa A: `test_navigation.gd` 10/10 (rota praça→vale 55,0 m; bake 120,6 ms), `test_environment.gd` 37/37 e `test_gameplay.gd` 184/184. Regressão completa: 25 suítes, zero falhas, executada serialmente com `GODOT_CONSOLE_PATH` apontando ao Godot 4.7.2 externo. Execuções paralelas anteriores tiveram timeout intermitente em suíte serial; `test_world_state.gd` passou isoladamente e a repetição serial completa passou.
+- Ainda pendente no gate visual: captura/inspeção em execução da rota contornando obstáculo e da chegada/interação com NPC. O teste automatizado cobre a rota da muralha e deslocamento para ponto de aproximação, mas não substitui essa validação visual.
+- Nenhuma mudança nas etapas de entrega de missão/UI; não integrar ainda o kit PNG. `tools/run_tests.ps1` aceita agora `GODOT_CONSOLE_PATH` para selecionar executável fora da árvore.
 - Solicitação nova agrupada em três etapas: navegação de inimigos/autoaproximação a NPCs, fluxo visual e confirmação de entrega de missões, refinamento da mochila/habilidades/menus.
 - O ZIP `C:\Users\PC\Downloads\veu-de-cinzas-kit-molduras.zip` foi extraído somente para auditoria em `%LOCALAPPDATA%\Temp\opencode\veu-ui-kit-audit\`. Contém nove PNGs RGBA e guia 9-slice; kit ainda não foi copiado aos assets de produção.
 - Criados planos independentes: `docs/superpowers/plans/2026-12-07-navigation.md`, `docs/superpowers/plans/2026-12-07-missions-npc-interaction.md` e `docs/superpowers/plans/2026-12-07-inventory-hud-ui.md`. Todos aguardam revisão antes de implementação.
