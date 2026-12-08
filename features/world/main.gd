@@ -626,6 +626,16 @@ func _physics_process(delta: float) -> void:
 	_refresh_enemy_nameplates()
 	_refresh_npc_nameplates()
 	_refresh_minimap()
+	player.visual.procedural_tick(delta, player.velocity.length() > 0.4, player.status.is_stunned())
+	for enemy: CombatActor in enemies:
+		if is_instance_valid(enemy) and enemy.health.current > 0:
+			enemy.visual.procedural_tick(delta, enemy.velocity.length() > 0.4, enemy.status.is_stunned())
+	var npc_time: float = Time.get_ticks_msec() / 1000.0
+	for i: int in npcs.size():
+		var npc_node: Node3D = npcs[i].node
+		if is_instance_valid(npc_node):
+			npc_node.position.y = sin(npc_time * 1.7 + float(i) * 1.3) * 0.02
+			npc_node.rotation.y = sin(npc_time * 0.45 + float(i)) * 0.14
 	session.set_position(player.position)
 	_update_region()
 	var look_target: Vector3 = player.position + Vector3(0, 1, 0)
@@ -996,7 +1006,7 @@ func _cast_skill(slot: int) -> bool:
 	if not player.attack.begin(target, int(strike.damage), true, 0.0, maxf(0.2, interval), guaranteed or bool(strike.critical)):
 		return false
 	player.face(target.position)
-	player.visual.start_attack()
+	player.visual.start_cast()
 	_play_player_attack_sfx()
 	skill_cooldowns[id] = float(definition.get("cooldown", 6.0))
 	_play_skill_vfx(id, definition, target)

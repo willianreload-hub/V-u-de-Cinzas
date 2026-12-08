@@ -49,6 +49,8 @@ var iron_support: PackedInt32Array
 var hit_flinch: SkeletonModifier3D
 var alternate_action: String = ""
 var alternate_duration: float = 0.0
+var _anim_time: float = 0.0
+var cast_pulse: float = 0.0
 
 func configure(model_name: String, ranged: bool, presentation_id: String = "") -> void:
 	hit_flinch = null
@@ -467,3 +469,20 @@ func show_death() -> void:
 	attacking = false
 	impact_pending = false
 	playback.travel("Death")
+
+func start_cast() -> void:
+	cast_pulse = 1.0
+	start_attack()
+
+func procedural_tick(delta: float, moving: bool, stunned: bool) -> void:
+	# Camada procedural (alternativa ao mocap FBX): respiração, conjuração e atordoamento.
+	_anim_time += delta
+	if model == null or dead:
+		return
+	cast_pulse = maxf(0.0, cast_pulse - delta * 2.2)
+	var bob: float = 0.0 if moving else sin(_anim_time * 2.1) * 0.018
+	var wobble: float = sin(_anim_time * 9.0) * 0.09 if stunned else 0.0
+	model.position.y = bob + cast_pulse * 0.07
+	model.rotation.z = wobble
+	var pulse_scale: float = 1.0 + cast_pulse * 0.045
+	model.scale = Vector3(pulse_scale, 1.0 + cast_pulse * 0.03, pulse_scale)
