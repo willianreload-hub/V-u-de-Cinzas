@@ -18,7 +18,7 @@ const PotionPanelScript = preload("res://features/ui/potion_panel.gd")
 const ForgePanelScript = preload("res://features/ui/forge_panel.gd")
 const SkillPanelScript = preload("res://features/ui/skill_panel.gd")
 const SKILL_ICONS: Dictionary = {"attack": preload("res://assets/ui/skills/attack.png"), "van_corte": preload("res://assets/ui/skills/van_corte.png"), "van_onda": preload("res://assets/ui/skills/van_onda.png"), "van_juramento": preload("res://assets/ui/skills/van_juramento.png"), "ran_eclipse": preload("res://assets/ui/skills/ran_eclipse.png"), "ran_chuva": preload("res://assets/ui/skills/ran_chuva.png"), "ran_marca": preload("res://assets/ui/skills/ran_marca.png"), "auto": preload("res://assets/ui/skills/auto.png")}
-const ICONS: Dictionary = {"sword": preload("res://assets/icons/sword.svg"), "bow": preload("res://assets/icons/bow.svg"), "armor": preload("res://assets/icons/armor.svg"), "mount": preload("res://assets/icons/mount.svg"), "sigil": preload("res://assets/icons/sigil.svg"), "crystal": preload("res://assets/icons/crystal.svg"), "quest": preload("res://assets/icons/quest.svg"), "skill": preload("res://assets/icons/skill.svg"), "bag": preload("res://assets/icons/bag.svg")}
+const ICONS: Dictionary = {"pocao_vida": preload("res://assets/ui/icons/pocao_vida.png"), "pocao_vigor": preload("res://assets/ui/icons/pocao_vigor.png"), "pocao_forca": preload("res://assets/ui/icons/pocao_forca.png"), "moeda_ouro": preload("res://assets/ui/icons/moeda_ouro.png"), "selo": preload("res://assets/ui/icons/selo.png"), "minerio": preload("res://assets/ui/icons/minerio.png"), "pergaminho_skill": preload("res://assets/ui/icons/pergaminho_skill.png"), "buff_queimadura": preload("res://assets/ui/icons/buff_queimadura.png"), "buff_lentidao": preload("res://assets/ui/icons/buff_lentidao.png"), "buff_escudo": preload("res://assets/ui/icons/buff_escudo.png"), "buff_atordoamento": preload("res://assets/ui/icons/buff_atordoamento.png"), "buff_critico": preload("res://assets/ui/icons/buff_critico.png"), "sword": preload("res://assets/icons/sword.svg"), "bow": preload("res://assets/icons/bow.svg"), "armor": preload("res://assets/icons/armor.svg"), "mount": preload("res://assets/icons/mount.svg"), "sigil": preload("res://assets/icons/sigil.svg"), "crystal": preload("res://assets/icons/crystal.svg"), "quest": preload("res://assets/icons/quest.svg"), "skill": preload("res://assets/icons/skill.svg"), "bag": preload("res://assets/icons/bag.svg")}
 
 class Orb:
 	extends Control
@@ -653,7 +653,7 @@ func open_service(service: String) -> void:
 
 func refresh() -> void:
 	view = session.view()
-	wallet.text = "%d ouro     %d selos     %d minérios" % [view.gold, view.tickets, view.materials]
+	wallet.text = "● %d ouro   ◆ %d selos   ▲ %d minérios" % [view.gold, view.tickets, view.materials]
 	if view.character_name.is_empty():
 		identity.text = "%s · nível %d" % [view.class_title, view.level]
 	else:

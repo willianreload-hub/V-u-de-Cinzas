@@ -175,7 +175,7 @@ static func build(state: CampaignState) -> CampaignView:
 			"attack": int(potion.get("attack", 0)),
 			"defense": int(potion.get("defense", 0)),
 			"health": int(potion.get("health", 0)),
-			"icon": str(potion.get("icon", "crystal")),
+			"icon": {"potion_health": "pocao_vida", "potion_health_grand": "pocao_vida", "potion_fury": "pocao_forca", "potion_bulwark": "pocao_vigor"}.get(id, str(potion.get("icon", "crystal"))),
 			"count": int(data.get("potions", {}).get(id, 0)),
 			"active": view.potion_buff_id == id and view.potion_buff_until > now
 		})

@@ -40,7 +40,15 @@ func refresh() -> void:
 	UIStyle.clear(list)
 	for row: Dictionary in view.potions:
 		var id: String = str(row.id)
-		list.add_child(UIStyle.label("%s ×%d" % [str(row.name), int(row.count)], 20, UIStyle.PAPER, true))
+		var heading: HBoxContainer = HBoxContainer.new()
+		var icon_rect: TextureRect = TextureRect.new()
+		icon_rect.texture = icons.get(str(row.icon), icons.crystal)
+		icon_rect.custom_minimum_size = Vector2(44, 44)
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		heading.add_child(icon_rect)
+		heading.add_child(UIStyle.label("%s ×%d" % [str(row.name), int(row.count)], 20, UIStyle.PAPER, true))
+		list.add_child(heading)
 		var detail: String = str(row.description)
 		if bool(row.active):
 			detail += "\nEfeito ativo."
