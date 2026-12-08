@@ -101,7 +101,9 @@ func build() -> void:
 	settings.sky.sky_material = sky_material
 	settings.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	settings.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	settings.fog_enabled = true
+	var game_settings: GameSettings = GameSettings.new()
+	game_settings.load_settings()
+	settings.fog_enabled = game_settings.fog_enabled()
 	settings.fog_light_color = Color("3c5260")
 	settings.fog_density = 0.006
 	environment.environment = settings
@@ -110,7 +112,7 @@ func build() -> void:
 	sun.rotation_degrees = Vector3(-55, -35, 0)
 	sun.light_color = Color("ffe2b4")
 	sun.light_energy = 1.35
-	sun.shadow_enabled = true
+	sun.shadow_enabled = game_settings.shadows_enabled()
 	add_child(sun)
 	# Tops sit 5 mm above the collision plane so feet rest on the paving without z-fighting.
 	_box(Vector3(0, -0.25, -25), Vector3(120, 0.5, 160), "425449", true)

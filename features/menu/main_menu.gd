@@ -31,6 +31,11 @@ var account_error: Label
 var ui_player: AudioStreamPlayer
 var fullscreen_toggle: CheckButton
 var volume_slider: HSlider
+var settings: GameSettings = GameSettings.new()
+var resolution_option: OptionButton
+var quality_option: OptionButton
+var sfx_slider: HSlider
+var ambience_slider: HSlider
 
 func _ready() -> void:
 	theme = UIStyle.build_theme()
@@ -396,63 +401,69 @@ func _confirm_delete() -> void:
 	_refresh()
 
 func _build_settings() -> void:
+	settings.load_settings()
 	settings_overlay = _overlay()
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size.x = 500
+	panel.custom_minimum_size.x = 540
 	settings_overlay.get_node("Center").add_child(panel)
 	var column: VBoxContainer = VBoxContainer.new()
 	panel.add_child(column)
 	column.add_child(UIStyle.label("CONFIGURAÇÕES", 15, UIStyle.COPPER))
 	column.add_child(UIStyle.label("Ajustes locais", 30, UIStyle.PAPER, true))
+	column.add_child(UIStyle.label("Resolução", 16, UIStyle.MUTED))
+	resolution_option = OptionButton.new()
+	for res: Vector2i in GameSettings.RESOLUTIONS:
+		resolution_option.add_item("%d × %d" % [res.x, res.y])
+	resolution_option.selected = settings.resolution_index
+	column.add_child(resolution_option)
 	fullscreen_toggle = CheckButton.new()
 	fullscreen_toggle.text = "Tela cheia"
+	fullscreen_toggle.button_pressed = settings.fullscreen
 	column.add_child(fullscreen_toggle)
-	column.add_child(UIStyle.label("Volume geral", 16, UIStyle.MUTED))
-	volume_slider = HSlider.new()
-	volume_slider.min_value = 0
-	volume_slider.max_value = 100
-	volume_slider.step = 1
-	volume_slider.value = 80
-	volume_slider.custom_minimum_size.y = 32
-	column.add_child(volume_slider)
+	column.add_child(UIStyle.label("Qualidade de efeitos (sombras, névoa, partículas)", 16, UIStyle.MUTED))
+	quality_option = OptionButton.new()
+	for label: String in GameSettings.QUALITIES:
+		quality_option.add_item(label)
+	quality_option.selected = settings.quality
+	column.add_child(quality_option)
+	volume_slider = _volume_row(column, "Volume geral", settings.volume_master)
+	sfx_slider = _volume_row(column, "Efeitos sonoros", settings.volume_sfx)
+	ambience_slider = _volume_row(column, "Ambiente", settings.volume_ambience)
 	column.add_child(UIStyle.wrapped("As preferências ficam salvas neste computador e valem para todas as jornadas da conta.", UIStyle.MUTED))
 	var close: Button = UIStyle.button("Voltar", _close_settings)
 	column.add_child(close)
-	_load_settings()
-	fullscreen_toggle.toggled.connect(_set_fullscreen)
-	volume_slider.value_changed.connect(_set_volume)
-	_set_fullscreen(fullscreen_toggle.button_pressed)
-	_set_volume(volume_slider.value)
+	resolution_option.item_selected.connect(func(i: int) -> void: settings.resolution_index = i; _apply_settings())
+	quality_option.item_selected.connect(func(i: int) -> void: settings.quality = i; _apply_settings())
+	fullscreen_toggle.toggled.connect(func(on: bool) -> void: settings.fullscreen = on; _apply_settings())
+	volume_slider.value_changed.connect(func(v: float) -> void: settings.volume_master = v; _apply_settings())
+	sfx_slider.value_changed.connect(func(v: float) -> void: settings.volume_sfx = v; _apply_settings())
+	ambience_slider.value_changed.connect(func(v: float) -> void: settings.volume_ambience = v; _apply_settings())
+	settings.apply()
 	settings_overlay.visible = false
 	add_child(settings_overlay)
 
-func _load_settings() -> void:
-	var config: ConfigFile = ConfigFile.new()
-	if config.load(SETTINGS_PATH) != OK:
-		return
-	fullscreen_toggle.button_pressed = bool(config.get_value("video", "fullscreen", false))
-	volume_slider.value = float(config.get_value("audio", "volume", 80))
+func _volume_row(column: VBoxContainer, label: String, value: float) -> HSlider:
+	column.add_child(UIStyle.label(label, 16, UIStyle.MUTED))
+	var slider: HSlider = HSlider.new()
+	slider.min_value = 0
+	slider.max_value = 100
+	slider.step = 1
+	slider.value = value
+	slider.custom_minimum_size.y = 30
+	column.add_child(slider)
+	return slider
+
+func _apply_settings() -> void:
+	settings.apply()
+	settings.save_settings()
 
 func _open_settings() -> void:
+	_play_ui("res://assets/audio/ui/ui_click.wav")
 	settings_overlay.visible = true
 
 func _close_settings() -> void:
-	_config().save(SETTINGS_PATH)
+	_apply_settings()
 	settings_overlay.visible = false
-
-func _config() -> ConfigFile:
-	var config: ConfigFile = ConfigFile.new()
-	config.load(SETTINGS_PATH)
-	config.set_value("video", "fullscreen", fullscreen_toggle.button_pressed)
-	config.set_value("audio", "volume", volume_slider.value)
-	return config
-
-func _set_fullscreen(enabled: bool) -> void:
-	if DisplayServer.get_name() != "headless":
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED)
-
-func _set_volume(value: float) -> void:
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(value, 1.0) / 100.0))
 
 func _play_ui(path: String) -> void:
 	if ui_player == null or not ResourceLoader.exists(path):

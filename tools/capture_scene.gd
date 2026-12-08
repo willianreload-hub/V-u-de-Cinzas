@@ -11,6 +11,8 @@ func run() -> void:
 	if node.get("persistence_enabled") != null:
 		node.set("persistence_enabled", false)
 	root.add_child(node)
+	if args.size() > 3 and node.has_method(args[3]):
+		node.call(args[3])
 	for i: int in frames:
 		await process_frame
 	await RenderingServer.frame_post_draw
