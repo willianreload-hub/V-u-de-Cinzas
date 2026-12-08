@@ -528,6 +528,15 @@ func _physics_process(delta: float) -> void:
 		direction = Vector3.ZERO
 	if direction.length_squared() > 0.0:
 		traveling = false
+		if quest_auto_active or quest_returning:
+			# Manual movement cancels the autoquest; auto-combat must stop too,
+			# otherwise the character keeps killing forever with no quest
+			# completion check and never returns to the NPC.
+			auto_combat = false
+			hud.auto_enabled = false
+			hud.auto_button.text = "5  Auto: desligado"
+			target = null
+			hud.show_notice("Autoquest cancelada pelo movimento manual.")
 		quest_auto_active = false
 		quest_returning = false
 		approach_npc.clear()
@@ -1254,6 +1263,10 @@ func _travel(place: String) -> void:
 	traveling = false
 	quest_auto_active = false
 	quest_returning = false
+	auto_combat = false
+	hud.auto_enabled = false
+	hud.auto_button.text = "5  Auto: desligado"
+	target = null
 	approach_npc.clear()
 	player.stop_navigation()
 	flight.reset()

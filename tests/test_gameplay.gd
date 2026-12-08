@@ -70,6 +70,12 @@ func run() -> void:
 		game._update_autoquest_completion()
 	check(game.quest_returning and not game.auto_combat, "autoquest stops combat and starts return as soon as the kill target is met")
 	check(game.target == null and game.approach_destination.is_finite(), "autoquest clears its combat target and sets a valid NPC return route")
+	game.quest_auto_active = true
+	game.auto_combat = true
+	Input.action_press("move_forward")
+	game._physics_process(0.016)
+	Input.action_release("move_forward")
+	check(not game.quest_auto_active and not game.quest_returning and not game.auto_combat, "manual movement cancels autoquest and stops auto-combat instead of killing forever")
 	game.state.new_campaign()
 	game._sync_character()
 	check(game.ready_to_play and game.enemies.size() == 28, "world and twenty-eight enemies initialized")
