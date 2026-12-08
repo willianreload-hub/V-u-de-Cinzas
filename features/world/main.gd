@@ -23,6 +23,7 @@ var camera: Camera3D
 var hud: GameHUD
 var controls: GameInput
 var feedback: CombatFeedback
+var skill_vfx: SkillVfx
 var target: CombatActor
 var auto_combat: bool = false
 var destination: Vector3
@@ -78,6 +79,9 @@ func _ready() -> void:
 	feedback = CombatFeedback.new()
 	feedback.name = "CombatFeedback"
 	add_child(feedback)
+	skill_vfx = SkillVfx.new()
+	skill_vfx.name = "SkillVfx"
+	add_child(skill_vfx)
 	player = CombatActor.new()
 	player.name = "Player"
 	add_child(player)
@@ -994,6 +998,7 @@ func _cast_skill(slot: int) -> bool:
 	player.visual.start_attack()
 	_play_player_attack_sfx()
 	skill_cooldowns[id] = float(definition.get("cooldown", 6.0))
+	_play_skill_vfx(id, definition, target)
 	var kind: String = str(definition.get("type", "strike"))
 	var effect: Dictionary = definition.get("effect", {}).duplicate(true)
 	var shield_applied: int = 0
@@ -1068,12 +1073,15 @@ func _resolve_hit(victim: Node3D, amount: int, empowered: bool, attacker: Combat
 			var incoming_direction: Vector3 = victim.position - attacker.position
 			victim.visual.react_to_hit(hit_point, incoming_direction, float(incoming))
 			feedback.play_impact(hit_point, incoming_direction, critical, victim.boss)
+			if attacker == player:
+				skill_vfx.blood(victim.position)
 		else:
 			_pop_text(victim, "bloqueado", UIStyle.MUTED, 0.7, 34)
 		if victim.health.current > 0:
 			if attacker == player:
 				if not effect.is_empty():
 					victim.apply_effect(effect, combat_rng)
+					skill_vfx.status_aura(victim, str(effect.get("kind", "")))
 			else:
 				var enemy_effect: Dictionary = attacker.get_meta("attack_effect", {})
 				if not enemy_effect.is_empty():
@@ -1660,3 +1668,31 @@ func _add_npc_prop(actor: Node3D, id: String) -> void:
 			bow.rotation_degrees = Vector3(0, 90, 0)
 			bow.position = Vector3(-0.4, 1.1, -0.25)
 			prop.add_child(bow)
+
+func _play_skill_vfx(id: String, definition: Dictionary, victim: CombatActor) -> void:
+	var rarity: int = int(definition.get("rarity", 0))
+	var kind: String = str(definition.get("type", "strike"))
+	var effect_kind: String = str(definition.get("effect", {}).get("kind", ""))
+	if kind == "splash":
+		skill_vfx.shockwave(victim.position, float(definition.get("radius", 4.5)), rarity)
+		_play_ui_sound("res://assets/audio/ui/skill_shockwave.wav")
+	if effect_kind == "burn":
+		skill_vfx.fire_burst(victim.position, rarity)
+		_play_ui_sound("res://assets/audio/ui/skill_fire.wav")
+	if bool(definition.get("critical", false)):
+		skill_vfx.zap(victim.position)
+		_play_ui_sound("res://assets/audio/ui/skill_zap.wav")
+	if kind == "heal":
+		skill_vfx.heal_glow(player.position)
+	if effect_kind == "shield":
+		skill_vfx.shield_bubble(player)
+
+func _play_ui_sound(path: String) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var player_node: AudioStreamPlayer = AudioStreamPlayer.new()
+	player_node.bus = &"SFX"
+	player_node.stream = load(path)
+	add_child(player_node)
+	player_node.play()
+	get_tree().create_timer(1.2).timeout.connect(player_node.queue_free)
