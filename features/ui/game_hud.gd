@@ -129,7 +129,7 @@ func configure(play: GameSession) -> void:
 	# Compact top-right header: chapter, systems, wallet, save, menu.
 	var header: PanelContainer = PanelContainer.new()
 	header.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	header.offset_left = -820
+	header.offset_left = -920
 	header.offset_right = -16
 	header.offset_top = 12
 	header.offset_bottom = 60
@@ -137,7 +137,7 @@ func configure(play: GameSession) -> void:
 	var header_row: HBoxContainer = HBoxContainer.new()
 	header_row.name = "HeaderRow"
 	header.add_child(header_row)
-	subtitle = UIStyle.label("CAPÍTULO 1/8 · OFFLINE", 14, UIStyle.MUTED)
+	subtitle = UIStyle.label("CAPÍTULO 1/8 · OFFLINE", 13, UIStyle.MUTED)
 	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_row.add_child(subtitle)
 	navigation_menu = MenuButton.new()
@@ -148,13 +148,13 @@ func configure(play: GameSession) -> void:
 	for index: int in NAV_TABS.size():
 		navigation_menu.get_popup().add_item(NAV_TABS[index], index)
 	navigation_menu.get_popup().id_pressed.connect(_on_navigation_selected)
-	wallet = UIStyle.label("", 16, UIStyle.COPPER)
+	wallet = UIStyle.label("", 14, UIStyle.COPPER)
 	header_row.add_child(wallet)
 	var save_button: Button = UIStyle.button("Salvar", _save)
-	save_button.custom_minimum_size = Vector2(76, 36)
+	save_button.custom_minimum_size = Vector2(68, 36)
 	header_row.add_child(save_button)
 	menu_button = UIStyle.button("Menu", _return_to_menu)
-	menu_button.custom_minimum_size = Vector2(72, 36)
+	menu_button.custom_minimum_size = Vector2(64, 36)
 	header_row.add_child(menu_button)
 	# Circular minimap placeholder, top-left, with the region under it.
 	var minimap: PanelContainer = PanelContainer.new()
@@ -403,7 +403,7 @@ func configure(play: GameSession) -> void:
 	session.changed.connect(refresh)
 	session.message.connect(show_notice)
 	refresh()
-	show_tab("Personagem")
+	close_panel()
 
 func _pin(node: Control, left: float, top: float, right: float, bottom: float, wide: bool = false) -> void:
 	add_child(node)
