@@ -119,7 +119,7 @@ func run() -> void:
 	check(not game.player.visual.attacking, "attack returns to locomotion")
 	check(game.active_skills.size() == 3 and str(game.active_skills[0].id) == "van_corte", "vanguard skill bar exposes three skills")
 	game.hud.update_skills(game._skill_hud_entries())
-	check(game.hud.skill_buttons.size() == 3 and game.hud.skill_buttons[0].text.contains("Corte da aurora"), "hud shows the ready skill name")
+	check(game.hud.skill_buttons.size() == 3 and game.hud.skill_buttons[0].icon != null and game.hud.skill_buttons[0].tooltip_text.contains("Corte da aurora"), "hud shows the ready skill icon")
 	check(game.hud.skill_buttons[1].disabled and game.hud.skill_buttons[1].text.contains("12"), "locked skill shows its unlock level")
 	game._attack(true)
 	check(game.skill_cooldowns.get("van_corte", 0.0) > 0.0 and game.player.attack.skill_cooldown == 0.0, "skill uses its own class cooldown")

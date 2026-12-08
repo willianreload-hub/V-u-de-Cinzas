@@ -3,7 +3,9 @@ extends RefCounted
 
 const INK: Color = Color("0b151d")
 const STEEL: Color = Color("152734")
-const COPPER: Color = Color("bf946c")
+const COPPER: Color = Color("c9a269")
+const BRONZE_DARK: Color = Color("7a5f3a")
+const GOLD: Color = Color("e8c98a")
 const PAPER: Color = Color("e0d5bc")
 const MUTED: Color = Color("96adb8")
 const GREEN: Color = Color("80b8a3")
@@ -11,13 +13,21 @@ const RED: Color = Color("c97970")
 const DISPLAY: Font = preload("res://assets/fonts/cinzel.ttf")
 const BODY: Font = preload("res://assets/fonts/source_sans.ttf")
 
-static func box(color: Color, border: Color = Color("40525c"), margin: int = 12) -> StyleBoxFlat:
+static func box(color: Color, border: Color = BRONZE_DARK, margin: int = 12) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = color
 	style.border_color = border
 	style.set_border_width_all(1)
 	style.set_content_margin_all(margin)
-	style.set_corner_radius_all(3)
+	style.set_corner_radius_all(6)
+	style.shadow_color = Color(0, 0, 0, 0.45)
+	style.shadow_size = 4
+	style.shadow_offset = Vector2(0, 2)
+	return style
+
+static func panel_box(margin: int = 20) -> StyleBoxFlat:
+	var style: StyleBoxFlat = box(Color(0.04, 0.055, 0.08, 0.92), BRONZE_DARK, margin)
+	style.set_border_width_all(2)
 	return style
 
 static func build_theme() -> Theme:
@@ -28,12 +38,13 @@ static func build_theme() -> Theme:
 	theme.set_color("font_color", "Button", PAPER)
 	theme.set_color("font_hover_color", "Button", Color.WHITE)
 	theme.set_color("font_disabled_color", "Button", Color("607681"))
-	theme.set_stylebox("normal", "Button", box(STEEL))
-	theme.set_stylebox("hover", "Button", box(Color("233a47"), COPPER))
-	theme.set_stylebox("pressed", "Button", box(Color("35505b"), COPPER))
-	theme.set_stylebox("disabled", "Button", box(Color("11212b")))
+	theme.set_stylebox("normal", "Button", box(Color(0.07, 0.09, 0.12, 0.94)))
+	theme.set_stylebox("hover", "Button", box(Color(0.11, 0.13, 0.17, 0.96), GOLD))
+	theme.set_stylebox("pressed", "Button", box(Color(0.20, 0.15, 0.09, 0.96), GOLD))
+	theme.set_stylebox("disabled", "Button", box(Color(0.05, 0.06, 0.08, 0.85), Color("4a4033")))
 	theme.set_stylebox("focus", "Button", box(Color(0, 0, 0, 0), PAPER, 0))
-	theme.set_stylebox("panel", "PanelContainer", box(Color(0.04, 0.08, 0.11, 0.96), Color("566169"), 20))
+	theme.set_stylebox("panel", "PanelContainer", panel_box())
+	theme.set_stylebox("panel", "PopupMenu", panel_box(12))
 	theme.set_stylebox("background", "ProgressBar", box(Color("102129"), Color("304853"), 0))
 	theme.set_stylebox("fill", "ProgressBar", box(GREEN, GREEN, 0))
 	theme.set_color("font_color", "ProgressBar", PAPER)

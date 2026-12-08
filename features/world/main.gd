@@ -1013,6 +1013,7 @@ func _skill_hud_entries() -> Array:
 		var id: String = str(row.id)
 		var definition: Dictionary = row.definition
 		rows.append({
+			"id": id,
 			"name": str(definition.get("name", id)),
 			"icon": str(definition.get("icon", "skill")),
 			"cooldown": float(skill_cooldowns.get(id, 0.0)),

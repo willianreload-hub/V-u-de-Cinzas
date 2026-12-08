@@ -17,6 +17,7 @@ const CreedPanelScript = preload("res://features/ui/creed_panel.gd")
 const PotionPanelScript = preload("res://features/ui/potion_panel.gd")
 const ForgePanelScript = preload("res://features/ui/forge_panel.gd")
 const SkillPanelScript = preload("res://features/ui/skill_panel.gd")
+const SKILL_ICONS: Dictionary = {"attack": preload("res://assets/ui/skills/attack.png"), "van_corte": preload("res://assets/ui/skills/van_corte.png"), "van_onda": preload("res://assets/ui/skills/van_onda.png"), "van_juramento": preload("res://assets/ui/skills/van_juramento.png"), "ran_eclipse": preload("res://assets/ui/skills/ran_eclipse.png"), "ran_chuva": preload("res://assets/ui/skills/ran_chuva.png"), "ran_marca": preload("res://assets/ui/skills/ran_marca.png"), "auto": preload("res://assets/ui/skills/auto.png")}
 const ICONS: Dictionary = {"sword": preload("res://assets/icons/sword.svg"), "bow": preload("res://assets/icons/bow.svg"), "armor": preload("res://assets/icons/armor.svg"), "mount": preload("res://assets/icons/mount.svg"), "sigil": preload("res://assets/icons/sigil.svg"), "crystal": preload("res://assets/icons/crystal.svg"), "quest": preload("res://assets/icons/quest.svg"), "skill": preload("res://assets/icons/skill.svg"), "bag": preload("res://assets/icons/bag.svg")}
 
 class Orb:
@@ -34,8 +35,60 @@ class Orb:
 			fill_color = next
 			queue_redraw()
 	var caption: String = ""
+	var heart: bool = false
+	var crescent: bool = false
+
+	func _heart_points(rect: Rect2) -> PackedVector2Array:
+		var points: PackedVector2Array = PackedVector2Array()
+		var steps: int = 64
+		for i: int in steps:
+			var t: float = TAU * float(i) / float(steps)
+			var x: float = 16.0 * pow(sin(t), 3.0)
+			var y: float = 13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)
+			points.append(Vector2(rect.position.x + (x + 17.0) / 34.0 * rect.size.x, rect.position.y + (17.0 - y) / 34.0 * rect.size.y))
+		return points
+
+	func _clip_below(points: PackedVector2Array, level_y: float) -> PackedVector2Array:
+		var clipped: PackedVector2Array = PackedVector2Array()
+		for i: int in points.size():
+			var current: Vector2 = points[i]
+			var previous: Vector2 = points[(i + points.size() - 1) % points.size()]
+			var current_in: bool = current.y >= level_y
+			var previous_in: bool = previous.y >= level_y
+			if current_in != previous_in:
+				clipped.append(previous.lerp(current, (level_y - previous.y) / (current.y - previous.y)))
+			if current_in:
+				clipped.append(current)
+		return clipped
+
+	func _draw_heart() -> void:
+		var rect: Rect2 = Rect2(Vector2(4, 2), size - Vector2(8, 6))
+		var outline: PackedVector2Array = _heart_points(rect)
+		draw_colored_polygon(outline, Color(0.05, 0.02, 0.03, 0.94))
+		var ratio: float = clampf(value / max_value, 0.0, 1.0)
+		if ratio > 0.0:
+			var level_y: float = rect.position.y + rect.size.y * (1.0 - ratio)
+			var filled: PackedVector2Array = _clip_below(_heart_points(rect.grow(-4.0)), level_y)
+			if filled.size() > 2:
+				draw_colored_polygon(filled, fill_color)
+		var closed: PackedVector2Array = outline.duplicate()
+		closed.append(outline[0])
+		draw_polyline(closed, Color("8a6a3b"), 5.0)
+		draw_polyline(closed, Color("e8c98a"), 2.0)
+		draw_circle(Vector2(size.x * 0.34, size.y * 0.30), size.x * 0.07, Color(1, 1, 1, 0.30))
+
+	func _draw_crescent(center: Vector2, radius: float) -> void:
+		draw_arc(center + Vector2(-4, 0), radius - 1.0, -1.05, 1.05, 40, Color("e8c98a"), 6.0)
+		var star: Vector2 = center + Vector2(radius * 0.62, -radius * 0.82)
+		draw_circle(star, 3.2, Color("ffe9bb"))
+		draw_line(star + Vector2(-6, 0), star + Vector2(6, 0), Color("ffe9bb"), 1.6)
+		draw_line(star + Vector2(0, -6), star + Vector2(0, 6), Color("ffe9bb"), 1.6)
 
 	func _draw() -> void:
+		if heart:
+			_draw_heart()
+			_draw_text(size * Vector2(0.5, 0.44))
+			return
 		var center: Vector2 = size * 0.5
 		var radius: float = minf(size.x, size.y) * 0.5 - 2.0
 		draw_circle(center, radius, Color(0.03, 0.05, 0.07, 0.92))
@@ -52,14 +105,35 @@ class Orb:
 				draw_circle(center, radius - 3.0, fill_color)
 			elif points.size() > 2:
 				draw_colored_polygon(points, fill_color)
-		draw_arc(center, radius, 0.0, TAU, 64, Color("bf946c"), 3.0)
+		draw_arc(center, radius, 0.0, TAU, 64, Color("c9a269"), 2.5)
 		draw_arc(center, radius - 5.0, 0.0, TAU, 64, Color(0, 0, 0, 0.55), 1.5)
 		draw_circle(center + Vector2(-radius * 0.35, -radius * 0.45), radius * 0.16, Color(1, 1, 1, 0.28))
+		if crescent:
+			_draw_crescent(center, radius)
+		_draw_text(center)
+
+	func _draw_text(center: Vector2) -> void:
 		var font: Font = UIStyle.BODY
 		var number: String = str(roundi(value))
 		draw_string(font, center + Vector2(-font.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x * 0.5, 4), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 		if not caption.is_empty():
 			draw_string(font, center + Vector2(-font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x * 0.5, 20), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ffe9bb"))
+
+class CornerFrame:
+	extends Control
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var gold: Color = Color("e8c98a")
+		var bronze: Color = Color("c9a269")
+		var length: float = 16.0
+		for corner: Vector2 in [Vector2.ZERO, Vector2(size.x, 0), Vector2(0, size.y), Vector2(size.x, size.y)]:
+			var sx: float = 1.0 if corner.x == 0.0 else -1.0
+			var sy: float = 1.0 if corner.y == 0.0 else -1.0
+			draw_line(corner + Vector2(sx * 2, sy * length), corner + Vector2(sx * 2, sy * 2), gold, 2.0)
+			draw_line(corner + Vector2(sx * 2, sy * 2), corner + Vector2(sx * length, sy * 2), gold, 2.0)
+			var c: Vector2 = corner + Vector2(sx * 9, sy * 9)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(4, 0), c + Vector2(0, 4), c + Vector2(-4, 0)]), bronze)
 
 var session: GameSession
 var view: CampaignViewModel
@@ -120,6 +194,46 @@ var notice_timer: float = 0.0
 var dialogue_active: bool = false
 var collection_count: int = -1
 
+func _add_corners(panel: Control) -> void:
+	var frame: CornerFrame = CornerFrame.new()
+	frame.anchor_left = panel.anchor_left
+	frame.anchor_top = panel.anchor_top
+	frame.anchor_right = panel.anchor_right
+	frame.anchor_bottom = panel.anchor_bottom
+	frame.offset_left = panel.offset_left
+	frame.offset_top = panel.offset_top
+	frame.offset_right = panel.offset_right
+	frame.offset_bottom = panel.offset_bottom
+	add_child(frame)
+
+func _icon_slot(icon: Texture2D, key: String, tip: String, callback: Callable) -> Button:
+	var button: Button = Button.new()
+	button.custom_minimum_size = Vector2(64, 64)
+	button.icon = icon
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.tooltip_text = tip
+	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_color_override("font_shadow_color", Color.BLACK)
+	button.add_theme_constant_override("shadow_offset_x", 1)
+	button.add_theme_constant_override("shadow_offset_y", 2)
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var style: StyleBoxFlat = UIStyle.box(Color(0, 0, 0, 0), UIStyle.GOLD if state in ["hover", "pressed"] else UIStyle.BRONZE_DARK, 0)
+		style.set_border_width_all(2 if state in ["hover", "pressed"] else 1)
+		style.set_corner_radius_all(4)
+		button.add_theme_stylebox_override(state, style)
+	button.pressed.connect(callback)
+	return button
+
+func _slot_column(button: Button, key: String) -> VBoxContainer:
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	column.add_child(button)
+	var key_label: Label = UIStyle.label(key, 13, UIStyle.PAPER)
+	key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(key_label)
+	return column
+
 func configure(play: GameSession) -> void:
 	session = play
 	view = play.view()
@@ -129,11 +243,12 @@ func configure(play: GameSession) -> void:
 	# Compact top-right header: chapter, systems, wallet, save, menu.
 	var header: PanelContainer = PanelContainer.new()
 	header.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	header.offset_left = -920
+	header.offset_left = -964
 	header.offset_right = -16
 	header.offset_top = 12
 	header.offset_bottom = 60
 	add_child(header)
+	_add_corners(header)
 	var header_row: HBoxContainer = HBoxContainer.new()
 	header_row.name = "HeaderRow"
 	header.add_child(header_row)
@@ -165,7 +280,7 @@ func configure(play: GameSession) -> void:
 	minimap.offset_bottom = 122
 	var minimap_style: StyleBoxFlat = UIStyle.box(Color(0.10, 0.16, 0.13, 0.88), UIStyle.COPPER, 0)
 	minimap_style.set_corner_radius_all(55)
-	minimap_style.set_border_width_all(3)
+	minimap_style.set_border_width_all(2)
 	minimap.add_theme_stylebox_override("panel", minimap_style)
 	add_child(minimap)
 	var minimap_mark: Label = UIStyle.label("◆", 22, Color("ffe08a"))
@@ -192,9 +307,11 @@ func configure(play: GameSession) -> void:
 	contract.offset_top = 72
 	contract.offset_bottom = 300
 	add_child(contract)
+	_add_corners(contract)
 	var quest_box: VBoxContainer = VBoxContainer.new()
 	contract.add_child(quest_box)
-	quest_title = UIStyle.label("", 17, UIStyle.COPPER, true)
+	quest_title = UIStyle.label("", 15, UIStyle.COPPER, true)
+	quest_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quest_box.add_child(quest_title)
 	quest = UIStyle.wrapped("")
 	quest.add_theme_font_size_override("font_size", 15)
@@ -218,6 +335,7 @@ func configure(play: GameSession) -> void:
 	target_box.offset_top = 66
 	target_box.offset_bottom = 104
 	add_child(target_box)
+	_add_corners(target_box)
 	target_label = UIStyle.label("Nenhum alvo · T para selecionar", 15, UIStyle.MUTED)
 	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	target_box.add_child(target_label)
@@ -233,19 +351,24 @@ func configure(play: GameSession) -> void:
 	region_label.add_theme_constant_override("shadow_offset_y", 2)
 	region_label.visible = false
 	add_child(region_label)
-	# Bottom bar: life orb, identity/XP/skills, vigor orb.
+	# Bottom bar: life heart, identity/XP/skill icons, vigor orb, one piece.
+	var bottom_panel: PanelContainer = PanelContainer.new()
+	bottom_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	bottom_panel.offset_left = -468
+	bottom_panel.offset_right = 468
+	bottom_panel.offset_top = -216
+	bottom_panel.offset_bottom = -48
+	bottom_panel.add_theme_stylebox_override("panel", UIStyle.panel_box(18))
+	add_child(bottom_panel)
+	_add_corners(bottom_panel)
 	var bottom: HBoxContainer = HBoxContainer.new()
-	bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	bottom.offset_left = -420
-	bottom.offset_right = 420
-	bottom.offset_top = -140
-	bottom.offset_bottom = -46
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
-	add_child(bottom)
+	bottom_panel.add_child(bottom)
 	var life_column: VBoxContainer = VBoxContainer.new()
 	bottom.add_child(life_column)
 	hp = Orb.new()
-	hp.custom_minimum_size = Vector2(92, 92)
+	hp.custom_minimum_size = Vector2(100, 96)
+	hp.heart = true
 	hp.fill_color = Color("c1272d")
 	hp.caption = "VIDA"
 	hp.tooltip_text = "Vida"
@@ -258,42 +381,42 @@ func configure(play: GameSession) -> void:
 	identity.add_theme_color_override("font_shadow_color", UIStyle.INK)
 	identity.add_theme_constant_override("shadow_offset_x", 1)
 	identity.add_theme_constant_override("shadow_offset_y", 2)
-	center_column.add_child(identity)
+	var plaque: PanelContainer = PanelContainer.new()
+	plaque.add_theme_stylebox_override("panel", UIStyle.box(Color(0.06, 0.08, 0.11, 0.94), UIStyle.BRONZE_DARK, 6))
+	plaque.add_child(identity)
+	center_column.add_child(plaque)
 	status_label = UIStyle.label("", 14, Color("e8a09a"))
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center_column.add_child(status_label)
 	xp = ProgressBar.new()
-	xp.custom_minimum_size = Vector2(430, 7)
+	xp.custom_minimum_size = Vector2(544, 7)
 	xp.show_percentage = false
 	xp.add_theme_stylebox_override("fill", UIStyle.box(Color("7fd4c1"), Color("7fd4c1"), 0))
 	center_column.add_child(xp)
 	var actions: HBoxContainer = HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	center_column.add_child(actions)
-	var attack_button: Button = UIStyle.button("1  Atacar", attack_requested.emit.bind(false), ICONS.sword)
-	attack_button.custom_minimum_size = Vector2(104, 52)
-	actions.add_child(attack_button)
+	var attack_button: Button = _icon_slot(SKILL_ICONS.attack, "1", "Atacar", attack_requested.emit.bind(false))
+	actions.add_child(_slot_column(attack_button, "1"))
 	for slot: int in 3:
-		var button: Button = UIStyle.button("%d  Habilidade" % (slot + 2), skill_requested.emit.bind(slot), ICONS.skill)
-		button.custom_minimum_size = Vector2(118, 52)
-		button.add_theme_font_size_override("font_size", 13)
-		button.clip_text = true
-		actions.add_child(button)
+		var button: Button = _icon_slot(SKILL_ICONS.van_corte, str(slot + 2), "Habilidade", skill_requested.emit.bind(slot))
+		actions.add_child(_slot_column(button, str(slot + 2)))
 		skill_buttons.append(button)
 		last_skill_texts.append("")
-	auto_button = UIStyle.button("5  Auto: desligado", _toggle_auto, ICONS.sigil)
-	auto_button.custom_minimum_size = Vector2(132, 52)
-	actions.add_child(auto_button)
+	auto_button = _icon_slot(SKILL_ICONS.auto, "5", "Auto: desligado", _toggle_auto)
+	actions.add_child(_slot_column(auto_button, "5"))
 	flight_panel = VBoxContainer.new()
 	bottom.add_child(flight_panel)
 	flight_bar = Orb.new()
-	flight_bar.custom_minimum_size = Vector2(92, 92)
+	flight_bar.custom_minimum_size = Vector2(96, 96)
+	flight_bar.crescent = true
 	flight_bar.fill_color = Color("2b6cb0")
 	flight_bar.caption = "VIGOR"
 	flight_bar.max_value = 100.0
 	flight_bar.value = 100.0
 	flight_bar.tooltip_text = "Vigor do voo"
 	flight_panel.add_child(flight_bar)
-	flight_label = UIStyle.label("Pronto · vigor 100%", 13, UIStyle.PAPER)
+	flight_label = UIStyle.label("Pronto · vigor 100%", 11, UIStyle.PAPER)
 	flight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	flight_panel.add_child(flight_label)
 	flight_hint = UIStyle.label("Espaço pula · Espaço no ar: pulo duplo · segurar Espaço: planador · Shift desce", 12, UIStyle.MUTED)
@@ -324,8 +447,8 @@ func configure(play: GameSession) -> void:
 	notice.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	notice.offset_left = 340
 	notice.offset_right = -340
-	notice.offset_top = -196
-	notice.offset_bottom = -156
+	notice.offset_top = -260
+	notice.offset_bottom = -220
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notice.add_theme_color_override("font_shadow_color", UIStyle.INK)
@@ -339,6 +462,7 @@ func configure(play: GameSession) -> void:
 	pane.offset_top = 72
 	pane.offset_bottom = -170
 	add_child(pane)
+	_add_corners(pane)
 	pane_scroll = ScrollContainer.new()
 	pane_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	pane.add_child(pane_scroll)
@@ -348,6 +472,7 @@ func configure(play: GameSession) -> void:
 	inventory = InventoryPanel.new()
 	pane_content.add_child(inventory)
 	inventory.configure(session, ICONS)
+	inventory.tab_requested.connect(show_tab)
 	summon = SummonPanel.new()
 	pane_content.add_child(summon)
 	summon.configure(session, ICONS)
@@ -390,6 +515,7 @@ func configure(play: GameSession) -> void:
 	intro_panel.offset_top = -230
 	intro_panel.offset_bottom = 230
 	add_child(intro_panel)
+	_add_corners(intro_panel)
 	var intro_box: VBoxContainer = VBoxContainer.new()
 	intro_panel.add_child(intro_box)
 	intro_title = UIStyle.label("", 30, UIStyle.COPPER, true)
@@ -713,17 +839,18 @@ func update_skills(entries: Array) -> void:
 		var unlocked: bool = bool(entry.get("unlocked", true))
 		var text: String
 		if not unlocked:
-			text = "%d  Nível %d" % [key, int(entry.get("unlock_level", 1))]
+			text = "Nv %d" % int(entry.get("unlock_level", 1))
 		elif seconds > 0:
-			text = "%d  %ds" % [key, seconds]
+			text = "%ds" % seconds
 		else:
-			text = "%d  %s" % [key, str(entry.get("name", "Habilidade"))]
+			text = ""
 		button.disabled = seconds > 0 or not unlocked
-		button.icon = ICONS.get(str(entry.get("icon", "skill")), ICONS.skill)
+		button.icon = SKILL_ICONS.get(str(entry.get("id", "")), ICONS.skill)
+		button.modulate = Color(0.45, 0.45, 0.5) if not unlocked else Color.WHITE
 		if text != last_skill_texts[slot]:
 			last_skill_texts[slot] = text
 			button.text = text
-		var tooltip: String = "%s · recarga %.1f s" % [str(entry.get("name", "")), float(entry.get("cooldown_max", 0.0))]
+		var tooltip: String = "%d · %s · recarga %.1f s" % [key, str(entry.get("name", "")), float(entry.get("cooldown_max", 0.0))]
 		if not unlocked:
 			tooltip += " · desbloqueia no nível %d" % int(entry.get("unlock_level", 1))
 		elif seconds > 0:
@@ -732,7 +859,8 @@ func update_skills(entries: Array) -> void:
 
 func _toggle_auto() -> void:
 	auto_enabled = not auto_enabled
-	auto_button.text = "5  Auto: ligado" if auto_enabled else "5  Auto: desligado"
+	auto_button.tooltip_text = "5 · Auto: ligado" if auto_enabled else "5 · Auto: desligado"
+	auto_button.modulate = Color(1.25, 1.15, 0.8) if auto_enabled else Color.WHITE
 	auto_requested.emit(auto_enabled)
 
 func _save() -> void:
