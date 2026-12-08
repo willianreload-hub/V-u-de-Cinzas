@@ -108,6 +108,7 @@ func start_or_resume() -> bool:
 		return false
 	world = loaded
 	data = legacy
+	grant_legacy_skills()
 	rng.state = data.rng_state
 	changed.emit()
 	return true
@@ -251,8 +252,23 @@ func proficiency() -> Dictionary:
 func proficiency_required(level: int) -> int:
 	return PROFICIENCY_BASE * maxi(1, level)
 
+const SKILL_RARITY_NAMES: Array[String] = ["Normal", "Rara", "Épica", "Lendária"]
+const SKILL_RARITY_MULTIPLIERS: Array[float] = [1.0, 1.25, 1.6, 2.1]
+const SKILL_LOADOUT_MAX: int = 4
+
+func learned_skills() -> Array:
+	var rows: Variant = data.get("learned_skills", [])
+	return rows if rows is Array else []
+
+func skill_learned(id: String) -> bool:
+	return learned_skills().has(id)
+
+func skill_loadout() -> Array:
+	var rows: Variant = data.get("skill_loadout", [])
+	return rows if rows is Array else []
+
 func skill_rank(id: String) -> int:
-	if not catalog.skills.has(id):
+	if not catalog.skills.has(id) or not skill_learned(id):
 		return 0
 	return maxi(1, int(data.get("skills", {}).get(id, 1)))
 
@@ -260,7 +276,8 @@ func skill_factor(id: String) -> float:
 	var definition: Dictionary = catalog.skills.get(id, {})
 	if definition.is_empty():
 		return 0.0
-	return float(definition.get("factor", 1.0)) * (1.0 + 0.08 * float(skill_rank(id) - 1))
+	var rarity: int = clampi(int(definition.get("rarity", 0)), 0, 3)
+	return float(definition.get("factor", 1.0)) * SKILL_RARITY_MULTIPLIERS[rarity] * (1.0 + 0.08 * float(maxi(1, skill_rank(id)) - 1))
 
 func skills_for_class(class_id: String = "") -> Array[Dictionary]:
 	var target: String = class_id if not class_id.is_empty() else str(data.class_id)
@@ -271,6 +288,94 @@ func skills_for_class(class_id: String = "") -> Array[Dictionary]:
 			rows.append({"id": id, "definition": definition})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.definition.slot) < int(b.definition.slot))
 	return rows
+
+func loadout_skills() -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for value: Variant in skill_loadout():
+		var id: String = str(value)
+		if catalog.skills.has(id) and skill_learned(id) and str(catalog.skills[id].get("class", "")) == str(data.class_id):
+			rows.append({"id": id, "definition": catalog.skills[id]})
+	return rows
+
+func learn_skill(id: String) -> bool:
+	if not catalog.skills.has(id):
+		return false
+	if skill_learned(id):
+		message.emit("Habilidade já aprendida.")
+		return false
+	var definition: Dictionary = catalog.skills[id]
+	if str(definition.get("class", "")) != str(data.class_id):
+		message.emit("Esta habilidade pertence à outra classe.")
+		return false
+	var unlock_level: int = int(definition.get("unlock_level", 1))
+	if int(progress().level) < unlock_level:
+		message.emit("%s desbloqueia no nível %d." % [str(definition.name), unlock_level])
+		return false
+	var quest_id: String = str(definition.get("quest", ""))
+	if not quest_id.is_empty() and not bool(data.get("quests", {}).get(quest_id, {}).get("claimed", false)):
+		message.emit("%s é recompensa de missão: conclua %s." % [str(definition.name), quest_id])
+		return false
+	var acquire: String = str(definition.get("acquire", "buy"))
+	var gold: int = int(definition.get("buy_gold", 0)) if acquire in ["buy", "craft"] else 0
+	var materials: int = int(definition.get("craft_materials", 0)) if acquire == "craft" else 0
+	if data.gold < gold or data.materials < materials:
+		message.emit("Aprender %s exige %d ouro e %d minérios." % [str(definition.name), gold, materials])
+		return false
+	var next: Dictionary = data.duplicate(true)
+	next.gold -= gold
+	next.materials -= materials
+	if not next.has("learned_skills"):
+		next.learned_skills = []
+	if not next.has("skill_loadout"):
+		next.skill_loadout = []
+	if not next.has("skills"):
+		next.skills = {}
+	next.learned_skills.append(id)
+	next.skills[id] = 1
+	var equipped_for_class: int = 0
+	for value: Variant in next.skill_loadout:
+		if str(catalog.skills.get(str(value), {}).get("class", "")) == str(data.class_id):
+			equipped_for_class += 1
+	if equipped_for_class < SKILL_LOADOUT_MAX and not next.skill_loadout.has(id):
+		next.skill_loadout.append(id)
+	var ok: bool = _commit(next, "%s aprendida! (%s)" % [str(definition.name), SKILL_RARITY_NAMES[clampi(int(definition.get("rarity", 0)), 0, 3)]])
+	if ok:
+		tutorial_event("learn_skill")
+	return ok
+
+func equip_skill(id: String) -> bool:
+	if not skill_learned(id) or skill_loadout().has(id):
+		return false
+	if str(catalog.skills.get(id, {}).get("class", "")) != str(data.class_id):
+		return false
+	if loadout_skills().size() >= SKILL_LOADOUT_MAX:
+		message.emit("Barra cheia: desequipe uma habilidade antes.")
+		return false
+	var next: Dictionary = data.duplicate(true)
+	next.skill_loadout.append(id)
+	return _commit(next, "%s equipada na barra." % str(catalog.skills[id].name))
+
+func unequip_skill(id: String) -> bool:
+	if not skill_loadout().has(id):
+		return false
+	var next: Dictionary = data.duplicate(true)
+	next.skill_loadout.erase(id)
+	return _commit(next, "%s removida da barra." % str(catalog.skills.get(id, {}).get("name", id)))
+
+func grant_legacy_skills() -> void:
+	# Personagem antigo (sem tutorial ativo e sem skills aprendidas) mantém as 3 originais.
+	if not learned_skills().is_empty() or tutorial_active():
+		return
+	var learned: Array = []
+	var loadout: Array = []
+	for id: String in catalog.skills:
+		var definition: Dictionary = catalog.skills[id]
+		if int(definition.get("slot", 99)) <= 3:
+			learned.append(id)
+			if str(definition.get("class", "")) == str(data.class_id):
+				loadout.append(id)
+	data.learned_skills = learned
+	data.skill_loadout = loadout
 
 func allocate_attribute(attribute_id: String) -> bool:
 	if available_points() <= 0:
@@ -749,7 +854,9 @@ func upgrade_creed(id: String) -> bool:
 	return _commit(next, "%s fortalecido ao grau %d." % [str(definition.name), rank + 1])
 
 func upgrade_skill(id: String) -> bool:
-	if not catalog.skills.has(id):
+	if not catalog.skills.has(id) or not skill_learned(id):
+		if catalog.skills.has(id):
+			message.emit("Aprenda a habilidade antes de elevá-la.")
 		return false
 	var definition: Dictionary = catalog.skills[id]
 	var rank: int = skill_rank(id)

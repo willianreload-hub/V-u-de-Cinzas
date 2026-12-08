@@ -1041,7 +1041,8 @@ func _skill_hud_entries() -> Array:
 			"cooldown": float(skill_cooldowns.get(id, 0.0)),
 			"cooldown_max": float(definition.get("cooldown", 0.0)),
 			"unlocked": level >= int(definition.get("unlock_level", 1)),
-			"unlock_level": int(definition.get("unlock_level", 1))
+			"unlock_level": int(definition.get("unlock_level", 1)),
+			"rarity": int(definition.get("rarity", 0))
 		})
 	return rows
 
@@ -1272,7 +1273,7 @@ func _sync_character() -> void:
 	player.damage = int(state.stats().attack)
 	player.defense = int(state.stats().defense)
 	player.speed = float(definition.speed)
-	active_skills = state.skills_for_class()
+	active_skills = state.loadout_skills()
 
 func _switch_class(id: String) -> void:
 	if player.position.z < 0 or player.health.current <= 0 or player.visual.attacking:
@@ -1438,6 +1439,7 @@ func _command(action: String) -> void:
 		"skill_1": _cast_skill(0)
 		"skill_2": _cast_skill(1)
 		"skill_3": _cast_skill(2)
+		"skill_4": _cast_skill(3)
 		"auto": hud._toggle_auto()
 		"target": target = _nearest_enemy()
 		"inventory": hud.show_tab("Inventário")

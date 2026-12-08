@@ -218,8 +218,16 @@ static func build(state: CampaignState) -> CampaignView:
 			"cooldown": float(definition.get("cooldown", 0.0)),
 			"type": str(definition.get("type", "strike")),
 			"icon": str(definition.get("icon", "skill")),
-			"gold": int(definition.get("gold", 0)) * rank,
-			"materials": int(definition.get("materials", 0)) * rank
+			"gold": int(definition.get("gold", 0)) * maxi(1, rank),
+			"materials": int(definition.get("materials", 0)) * maxi(1, rank),
+			"rarity": int(definition.get("rarity", 0)),
+			"rarity_name": CampaignState.SKILL_RARITY_NAMES[clampi(int(definition.get("rarity", 0)), 0, 3)],
+			"acquire": str(definition.get("acquire", "buy")),
+			"buy_gold": int(definition.get("buy_gold", 0)),
+			"craft_materials": int(definition.get("craft_materials", 0)),
+			"quest": str(definition.get("quest", "")),
+			"learned": state.skill_learned(id),
+			"equipped": state.skill_loadout().has(id)
 		})
 	view.gold = int(data.gold)
 	view.tickets = int(data.tickets)

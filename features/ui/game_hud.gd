@@ -17,7 +17,7 @@ const CreedPanelScript = preload("res://features/ui/creed_panel.gd")
 const PotionPanelScript = preload("res://features/ui/potion_panel.gd")
 const ForgePanelScript = preload("res://features/ui/forge_panel.gd")
 const SkillPanelScript = preload("res://features/ui/skill_panel.gd")
-const SKILL_ICONS: Dictionary = {"attack": preload("res://assets/ui/skills/attack.png"), "van_corte": preload("res://assets/ui/skills/van_corte.png"), "van_onda": preload("res://assets/ui/skills/van_onda.png"), "van_juramento": preload("res://assets/ui/skills/van_juramento.png"), "ran_eclipse": preload("res://assets/ui/skills/ran_eclipse.png"), "ran_chuva": preload("res://assets/ui/skills/ran_chuva.png"), "ran_marca": preload("res://assets/ui/skills/ran_marca.png"), "auto": preload("res://assets/ui/skills/auto.png")}
+const SKILL_ICONS: Dictionary = {"attack": preload("res://assets/ui/skills/attack.png"), "van_corte": preload("res://assets/ui/skills/van_corte.png"), "van_onda": preload("res://assets/ui/skills/van_onda.png"), "van_juramento": preload("res://assets/ui/skills/van_juramento.png"), "van_investida": preload("res://assets/ui/skills/van_investida.png"), "van_muralha": preload("res://assets/ui/skills/van_muralha.png"), "van_eclipse": preload("res://assets/ui/skills/van_eclipse.png"), "van_brasas": preload("res://assets/ui/skills/van_brasas.png"), "van_juramento_final": preload("res://assets/ui/skills/van_juramento_final.png"), "ran_eclipse": preload("res://assets/ui/skills/ran_eclipse.png"), "ran_chuva": preload("res://assets/ui/skills/ran_chuva.png"), "ran_marca": preload("res://assets/ui/skills/ran_marca.png"), "ran_perfurante": preload("res://assets/ui/skills/ran_perfurante.png"), "ran_armadilha": preload("res://assets/ui/skills/ran_armadilha.png"), "ran_vento": preload("res://assets/ui/skills/ran_vento.png"), "ran_farol": preload("res://assets/ui/skills/ran_farol.png"), "ran_ultima": preload("res://assets/ui/skills/ran_ultima.png"), "auto": preload("res://assets/ui/skills/auto.png")}
 const ICONS: Dictionary = {"pocao_vida": preload("res://assets/ui/icons/pocao_vida.png"), "pocao_vigor": preload("res://assets/ui/icons/pocao_vigor.png"), "pocao_forca": preload("res://assets/ui/icons/pocao_forca.png"), "moeda_ouro": preload("res://assets/ui/icons/moeda_ouro.png"), "selo": preload("res://assets/ui/icons/selo.png"), "minerio": preload("res://assets/ui/icons/minerio.png"), "pergaminho_skill": preload("res://assets/ui/icons/pergaminho_skill.png"), "buff_queimadura": preload("res://assets/ui/icons/buff_queimadura.png"), "buff_lentidao": preload("res://assets/ui/icons/buff_lentidao.png"), "buff_escudo": preload("res://assets/ui/icons/buff_escudo.png"), "buff_atordoamento": preload("res://assets/ui/icons/buff_atordoamento.png"), "buff_critico": preload("res://assets/ui/icons/buff_critico.png"), "sword": preload("res://assets/icons/sword.svg"), "bow": preload("res://assets/icons/bow.svg"), "armor": preload("res://assets/icons/armor.svg"), "mount": preload("res://assets/icons/mount.svg"), "sigil": preload("res://assets/icons/sigil.svg"), "crystal": preload("res://assets/icons/crystal.svg"), "quest": preload("res://assets/icons/quest.svg"), "skill": preload("res://assets/icons/skill.svg"), "bag": preload("res://assets/icons/bag.svg")}
 
 class Orb:
@@ -422,13 +422,13 @@ func configure(play: GameSession) -> void:
 	center_column.add_child(actions)
 	var attack_button: Button = _icon_slot(SKILL_ICONS.attack, "1", "Atacar", attack_requested.emit.bind(false))
 	actions.add_child(_slot_column(attack_button, "1"))
-	for slot: int in 3:
+	for slot: int in 4:
 		var button: Button = _icon_slot(SKILL_ICONS.van_corte, str(slot + 2), "Habilidade", skill_requested.emit.bind(slot))
 		actions.add_child(_slot_column(button, str(slot + 2)))
 		skill_buttons.append(button)
 		last_skill_texts.append("")
-	auto_button = _icon_slot(SKILL_ICONS.auto, "5", "Auto: desligado", _toggle_auto)
-	actions.add_child(_slot_column(auto_button, "5"))
+	auto_button = _icon_slot(SKILL_ICONS.auto, "6", "Auto: desligado", _toggle_auto)
+	actions.add_child(_slot_column(auto_button, "6"))
 	flight_panel = VBoxContainer.new()
 	bottom.add_child(flight_panel)
 	flight_bar = Orb.new()
@@ -879,7 +879,8 @@ func update_skills(entries: Array) -> void:
 			text = ""
 		button.disabled = seconds > 0 or not unlocked
 		button.icon = SKILL_ICONS.get(str(entry.get("id", "")), ICONS.skill)
-		button.modulate = Color(0.45, 0.45, 0.5) if not unlocked else Color.WHITE
+		var rarity_colors: Array[Color] = [Color.WHITE, Color(0.75, 0.85, 1.2), Color(1.05, 0.8, 1.3), Color(1.35, 1.1, 0.65)]
+		button.modulate = Color(0.45, 0.45, 0.5) if not unlocked else rarity_colors[clampi(int(entry.get("rarity", 0)), 0, 3)]
 		if text != last_skill_texts[slot]:
 			last_skill_texts[slot] = text
 			button.text = text
@@ -892,7 +893,7 @@ func update_skills(entries: Array) -> void:
 
 func _toggle_auto() -> void:
 	auto_enabled = not auto_enabled
-	auto_button.tooltip_text = "5 · Auto: ligado" if auto_enabled else "5 · Auto: desligado"
+	auto_button.tooltip_text = "6 · Auto: ligado" if auto_enabled else "6 · Auto: desligado"
 	auto_button.modulate = Color(1.25, 1.15, 0.8) if auto_enabled else Color.WHITE
 	auto_requested.emit(auto_enabled)
 

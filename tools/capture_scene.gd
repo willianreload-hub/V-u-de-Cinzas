@@ -11,8 +11,18 @@ func run() -> void:
 	if node.get("persistence_enabled") != null:
 		node.set("persistence_enabled", false)
 	root.add_child(node)
-	if args.size() > 3 and node.has_method(args[3]):
-		node.call(args[3])
+	if args.size() > 3:
+		var target: Node = node
+		var method: String = args[3]
+		if method.contains("."):
+			var parts: PackedStringArray = method.split(".")
+			target = node.get(parts[0])
+			method = parts[1]
+		if target != null and target.has_method(method):
+			if args.size() > 4:
+				target.call(method, args[4])
+			else:
+				target.call(method)
 	for i: int in frames:
 		await process_frame
 	await RenderingServer.frame_post_draw

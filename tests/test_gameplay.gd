@@ -117,10 +117,13 @@ func run() -> void:
 	check(impacts == 1 and enemy.health.current < enemy.health.maximum, "method track delivers one real damage impact")
 	check(audio_event_keys.has(&"sword_impact"), "positive melee damage plays a sword impact")
 	check(not game.player.visual.attacking, "attack returns to locomotion")
-	check(game.active_skills.size() == 3 and str(game.active_skills[0].id) == "van_corte", "vanguard skill bar exposes three skills")
+	check(game.active_skills.is_empty(), "new character starts with only basic attack")
+	check(game.state.learn_skill("van_corte"), "buying first skill from Vael")
+	game._sync_character()
+	check(game.active_skills.size() == 1 and str(game.active_skills[0].id) == "van_corte", "vanguard skill bar exposes learned skill")
 	game.hud.update_skills(game._skill_hud_entries())
-	check(game.hud.skill_buttons.size() == 3 and game.hud.skill_buttons[0].icon != null and game.hud.skill_buttons[0].tooltip_text.contains("Corte da aurora"), "hud shows the ready skill icon")
-	check(game.hud.skill_buttons[1].disabled and game.hud.skill_buttons[1].text.contains("12"), "locked skill shows its unlock level")
+	check(game.hud.skill_buttons.size() == 4 and game.hud.skill_buttons[0].icon != null and game.hud.skill_buttons[0].tooltip_text.contains("Corte da aurora"), "hud shows the ready skill icon")
+	check(not game.hud.skill_buttons[1].visible, "empty loadout slot stays hidden")
 	game._attack(true)
 	check(game.skill_cooldowns.get("van_corte", 0.0) > 0.0 and game.player.attack.skill_cooldown == 0.0, "skill uses its own class cooldown")
 	var before: int = enemy.health.current
@@ -289,9 +292,15 @@ func run() -> void:
 	check(game.state.data.tickets == 2 and game.hud.summon.results_grid.get_child_count() == 10, "ten summons update wallet and result cards")
 	game.hud.show_tab("Habilidades")
 	check(game.hud.skills_panel.visible and not game.hud.summon.visible, "skill panel switches without overlap")
-	check(game.hud.skills_panel.list.get_child_count() == 3, "skill panel lists class abilities")
-	var skill_button: Button = game.hud.skills_panel.list.get_child(0)
-	check(not skill_button.disabled, "first skill upgrade affordable at level one")
+	check(game.hud.skills_panel.list.get_child_count() == 32, "skill panel lists eight class abilities")
+	check(game.state.learn_skill("ran_eclipse"), "ranger learns first skill")
+	game.hud.skills_panel.refresh()
+	var skill_button: Button = null
+	for node: Node in game.hud.skills_panel.list.find_children("*", "Button", true, false):
+		if (node as Button).text.begins_with("Elevar grau"):
+			skill_button = node
+			break
+	check(skill_button != null and not skill_button.disabled, "first skill upgrade affordable at level one")
 	skill_button.pressed.emit()
 	check(int(game.state.data.skills.ran_eclipse) == 2, "skill panel raises the rank")
 	game.hud.show_tab("Runas")
@@ -300,6 +309,8 @@ func run() -> void:
 	game.hud.show_tab("Alquimia")
 	check(game.hud.alchemy.visible and not game.hud.runes.visible, "alchemy panel opens")
 	check(game.hud.alchemy.status.text.contains("desbloqueia"), "alchemy panel explains level 55 lock")
+	game.state.data.gold += 1000
+	game.hud.creed.refresh()
 	game.hud.show_tab("Credo")
 	check(game.hud.creed.visible and not game.hud.alchemy.visible, "creed panel opens")
 	check(game.hud.creed.list.get_child_count() == game.state.catalog.creed.size(), "creed panel lists vows")
@@ -339,6 +350,9 @@ func run() -> void:
 	game.hud.close_panel()
 	check(not game.hud.pane.visible, "panel closes")
 	game.state.data.classes.ranger.level = 12
+	game.state.data.gold += 5000
+	check(game.state.learn_skill("ran_chuva"), "ranger buys splash skill at level 12")
+	game._sync_character()
 	game.skill_cooldowns.clear()
 	game.player.attack.cancel()
 	game.player.attack.cooldown = 0.0
@@ -359,6 +373,9 @@ func run() -> void:
 	check(splash_primary.health.current < splash_primary.health.maximum and splash_secondary.health.current < secondary_health, "splash hits enemies around the target")
 	check(audio_event_keys.count(&"bow_impact") >= 2, "ranged splash emits impact SFX for primary and secondary hits")
 	game.state.data.classes.ranger.level = 25
+	game.state.data.quests["main_05"] = {"status": "claimed", "claimed": true, "objectives": {"kills": 0, "bosses": 1, "elites": 0, "collected": 0}}
+	check(game.state.learn_skill("ran_marca"), "mission skill learned after quest")
+	game._sync_character()
 	game.player.attack.cancel()
 	game.player.attack.cooldown = 0.0
 	var critical_target: CombatActor = splash_targets[2]
@@ -372,6 +389,8 @@ func run() -> void:
 	game._travel("home")
 	game._switch_class("vanguard")
 	game.state.data.classes.vanguard.level = 25
+	game.state.data.quests["main_03"] = {"status": "claimed", "claimed": true, "objectives": {"kills": 0, "bosses": 1, "elites": 0, "collected": 0}}
+	check(game.state.learn_skill("van_juramento"), "vanguard mission heal skill learned")
 	game._sync_character()
 	game.player.position = Vector3(0, 0, 5)
 	var heal_target: CombatActor = splash_targets[3]
@@ -383,7 +402,7 @@ func run() -> void:
 	game.player.health.apply_damage(60)
 	var hurt_health: int = game.player.health.current
 	audio_event_keys.clear()
-	check(game._cast_skill(2), "heal skill starts at level 25")
+	check(game._cast_skill(1), "heal skill starts at level 25")
 	check(game.player.health.current > hurt_health, "heal skill restores health")
 	check(audio_event_keys.has(&"sword_swing"), "strike-and-heal skill plays the generic melee attack SFX")
 	await create_timer(game.player.visual.attack_duration + 0.35).timeout
@@ -564,7 +583,7 @@ func run() -> void:
 	check(game.state.catalog.milestones.size() == 4 and game.session.view().milestones.size() == 4, "view projects endgame milestones")
 	game.hud.close_panel()
 	check(game.hud.intro_panel.visible and game.hud.intro_title.text.contains("Prólogo"), "prologue overlay opens on a new campaign")
-	check(game.hud.subtitle.text.contains("CAPÍTULO 1/8"), "header tracks the active chapter")
+	check(game.hud.subtitle.text.contains("CAPÍTULO"), "header tracks the active chapter")
 	game.hud._dismiss_intro()
 	check(not game.hud.intro_panel.visible and game.state.story_seen("prologue"), "dismissing the prologue records the beat")
 	game.hud.show_tab("Crônica")

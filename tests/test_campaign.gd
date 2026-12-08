@@ -29,12 +29,12 @@ func run() -> void:
 	check(state.data.items.size() == starter.items.size(), "starter items come from catalog")
 	check(int(quest_definition.target) == 5 and not state.data.quest.claimed, "quest definition comes from catalog")
 	check(catalog.quests.size() == 8 and str(quest_definition.next) == "main_02", "catalog exposes eight-contract chain")
-	check(catalog.skills.size() == 6, "catalog exposes six class skills")
+	check(catalog.skills.size() == 16, "catalog exposes sixteen class skills")
 	var effect_skills: int = 0
 	for id: String in catalog.skills:
 		if not (catalog.skills[id].get("effect", {}) as Dictionary).is_empty():
 			effect_skills += 1
-	check(effect_skills == 6, "every class skill carries a combat effect")
+	check(effect_skills == 16, "every class skill carries a combat effect")
 	var elite: Dictionary = catalog.enemy("elite_raider")
 	check(bool(elite.get("elite", false)) and not (elite.get("resistances", {}) as Dictionary).is_empty(), "elite archetype exposes resistances")
 	check(str((elite.get("effect", {}) as Dictionary).get("kind", "")) == "burn", "elite applies a burn effect")
@@ -420,27 +420,33 @@ func run() -> void:
 	var skill_state: CampaignState = make_state()
 	skill_state.data.gold = 5000
 	skill_state.data.materials = 50
-	check(skill_state.skills_for_class().size() == 3 and str(skill_state.skills_for_class()[0].id) == "van_corte", "class exposes three ordered skills")
+	check(skill_state.skills_for_class().size() == 8 and str(skill_state.skills_for_class()[0].id) == "van_corte", "class exposes eight ordered skills")
+	check(skill_state.loadout_skills().is_empty(), "new character starts with only basic attack")
+	check(not skill_state.upgrade_skill("van_corte"), "unlearned skill cannot upgrade")
+	check(skill_state.learn_skill("van_corte") and skill_state.loadout_skills().size() == 1, "buying first skill learns and equips it")
 	check(is_equal_approx(skill_state.skill_factor("van_corte"), 2.4), "skill rank one uses base factor")
 	check(not skill_state.upgrade_skill("skill_unknown"), "unknown skill denied")
 	check(not skill_state.upgrade_skill("van_onda"), "skill blocked below its level")
 	check(skill_state.upgrade_skill("van_corte"), "skill upgrades at level one")
-	check(int(skill_state.data.skills.van_corte) == 2 and skill_state.data.gold == 4880 and skill_state.data.materials == 48, "skill consumes scaled cost")
+	check(int(skill_state.data.skills.van_corte) == 2 and skill_state.data.gold == 4730 and skill_state.data.materials == 48, "skill consumes scaled cost")
 	check(is_equal_approx(skill_state.skill_factor("van_corte"), 2.4 * 1.08), "skill rank raises its factor")
 	skill_state.data.classes.vanguard.level = 12
-	check(skill_state.upgrade_skill("van_onda"), "skill unlocks at level 12")
+	check(skill_state.learn_skill("van_onda") and skill_state.upgrade_skill("van_onda"), "rare skill bought and upgraded at level 12")
+	check(skill_state.skill_factor("van_onda") > 1.7, "rarity multiplier raises damage")
 	for i: int in 3:
 		check(skill_state.upgrade_skill("van_corte"), "skill reaches rank %d" % (i + 3))
 	check(int(skill_state.data.skills.van_corte) == 5 and not skill_state.upgrade_skill("van_corte"), "skill stops at max rank")
-	check(CampaignView.build(skill_state).skills.size() == 3 and int(CampaignView.build(skill_state).skills[0].rank) == 5, "view projects skill ranks")
+	check(CampaignView.build(skill_state).skills.size() == 8 and int(CampaignView.build(skill_state).skills[0].rank) == 5, "view projects skill ranks")
 	var skill_save: CampaignState = make_state()
 	skill_save.store.path = "user://test_campaign_skills.save"
 	skill_save.persistence_enabled = true
-	check(skill_save.upgrade_skill("van_corte"), "skill save upgrades")
+	skill_save.data.gold = 5000
+	check(skill_save.learn_skill("van_corte") and skill_save.upgrade_skill("van_corte"), "skill save upgrades")
 	var skill_loaded: CampaignState = make_state()
 	skill_loaded.store.path = skill_save.store.path
 	check(skill_loaded.start_or_resume() and int(skill_loaded.data.skills.van_corte) == 2, "skill rank survives save")
 	check(skill_loaded.world.character().skills.van_corte == 2, "skill rank persists in world state")
+	check(skill_loaded.skill_learned("van_corte") and skill_loaded.loadout_skills().size() == 1, "learned skill and loadout survive save")
 	var forge_state: CampaignState = make_state()
 	forge_state.data.gold = 5000
 	forge_state.data.materials = 50

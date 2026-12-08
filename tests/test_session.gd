@@ -76,9 +76,9 @@ func run() -> void:
 	check(session.view().crafting.size() == catalog.crafting.size(), "view projects crafting catalog")
 	check(not session.craft("recipe_unknown") and reject_count == 6, "session rejects unknown recipe")
 	check(not session.refine(999) and reject_count == 7, "session rejects unknown item refine")
-	check(session.view().skills.size() == 3 and str(session.view().skills[0].id) == "ran_eclipse", "view projects class skills")
+	check(session.view().skills.size() == 8 and str(session.view().skills[0].id) == "ran_eclipse", "view projects class skills")
 	check(not session.upgrade_skill("skill_unknown") and reject_count == 8, "session rejects unknown skill")
-	check(session.upgrade_skill("ran_eclipse") and int(session.state.data.skills.ran_eclipse) == 2, "session upgrades skill rank")
+	check(session.learn_skill("ran_eclipse") and session.upgrade_skill("ran_eclipse") and int(session.state.data.skills.ran_eclipse) == 2, "session learns and upgrades skill rank")
 	session.state.data.classes.ranger.level = 2
 	check(session.available_points() == 2, "session exposes available points")
 	check(session.allocate_attribute("strength"), "session allocates attribute")

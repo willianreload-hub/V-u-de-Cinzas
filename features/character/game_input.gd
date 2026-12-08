@@ -27,7 +27,7 @@ func jump_held() -> bool:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		var actions: Dictionary = {KEY_1: "attack", KEY_2: "skill_1", KEY_3: "skill_2", KEY_4: "skill_3", KEY_5: "auto", KEY_T: "target", KEY_I: "inventory", KEY_P: "character", KEY_N: "summon", KEY_C: "collection", KEY_M: "mount", KEY_SPACE: "jump", KEY_E: "talk", KEY_ESCAPE: "close"}
+		var actions: Dictionary = {KEY_1: "attack", KEY_2: "skill_1", KEY_3: "skill_2", KEY_4: "skill_3", KEY_5: "skill_4", KEY_6: "auto", KEY_T: "target", KEY_I: "inventory", KEY_P: "character", KEY_N: "summon", KEY_C: "collection", KEY_M: "mount", KEY_SPACE: "jump", KEY_E: "talk", KEY_ESCAPE: "close"}
 		if actions.has(event.physical_keycode):
 			command.emit(actions[event.physical_keycode])
 			get_viewport().set_input_as_handled()

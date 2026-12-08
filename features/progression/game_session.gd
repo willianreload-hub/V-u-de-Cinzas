@@ -141,6 +141,21 @@ func upgrade_creed(id: String) -> bool:
 		return _reject("upgrade_creed")
 	return true
 
+func learn_skill(id: String) -> bool:
+	if not state.learn_skill(id):
+		return _reject("learn_skill")
+	return true
+
+func equip_skill(id: String) -> bool:
+	if not state.equip_skill(id):
+		return _reject("equip_skill")
+	return true
+
+func unequip_skill(id: String) -> bool:
+	if not state.unequip_skill(id):
+		return _reject("unequip_skill")
+	return true
+
 func upgrade_skill(id: String) -> bool:
 	if not state.upgrade_skill(id):
 		return _reject("upgrade_skill")
