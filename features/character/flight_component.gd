@@ -18,6 +18,9 @@ var descend: bool = false
 var takeoff_timer: float = 0.0
 var buffered_jump: float = 0.0
 var coyote: float = 0.0
+# 1 after the ground jump, 2 after the double jump; the third Space press
+# (held) is what opens the glider.
+var jumps_used: int = 0
 var ceiling_notice: bool = false
 
 func setup(target: CharacterBody3D, definitions: GameCatalog) -> void:
@@ -35,6 +38,7 @@ func reset() -> void:
 	takeoff_timer = 0.0
 	buffered_jump = 0.0
 	coyote = 0.0
+	jumps_used = 0
 	ceiling_notice = false
 	if body != null:
 		body.velocity.y = 0.0
@@ -63,9 +67,18 @@ func request_jump() -> bool:
 	if catalog == null or body == null or is_flying():
 		return false
 	if state == State.AIR and coyote <= 0.0:
-		return false
+		if jumps_used >= 2:
+			return false
+		# Double jump: second Space press while airborne.
+		jumps_used = 2
+		body.velocity.y = catalog.jump_impulse
+		state_changed.emit(state)
+		return true
 	buffered_jump = catalog.jump_buffer
 	return true
+
+func can_open_glider() -> bool:
+	return state == State.AIR and jumps_used >= 2 and not is_flying()
 
 func set_descend(active: bool) -> void:
 	descend = active if is_flying() else false
@@ -76,17 +89,14 @@ func set_descend(active: bool) -> void:
 		state = State.GLIDE
 		state_changed.emit(state)
 
-func toggle_glide(heading: Vector3, base_speed: float) -> bool:
-	if catalog == null or body == null:
+func open_glider(heading: Vector3, base_speed: float) -> bool:
+	# Third Space press, held: only after the double jump, never from the
+	# ground, and with no upward impulse — the glide stays low and descends
+	# gently from the double-jump height.
+	if catalog == null or body == null or not can_open_glider():
 		return false
-	if is_flying():
-		_close(State.AIR)
-		notice.emit("Planador recolhido. Você está caindo.")
-		return true
 	if cooldown > 0.0:
 		notice.emit("O planador ainda se recompõe.")
-		return false
-	if state != State.GROUND and state != State.AIR:
 		return false
 	if stamina < catalog.fly_min_stamina:
 		notice.emit("Vigor insuficiente para abrir o planador.")
@@ -94,9 +104,9 @@ func toggle_glide(heading: Vector3, base_speed: float) -> bool:
 	state = State.TAKEOFF
 	descend = false
 	takeoff_timer = catalog.fly_takeoff_time
-	ceiling_y = body.position.y + catalog.fly_ceiling
+	ceiling_y = body.position.y + 0.5
 	ceiling_notice = false
-	body.velocity.y = maxf(body.velocity.y, catalog.fly_impulse)
+	body.velocity.y = maxf(body.velocity.y, 0.0)
 	var flat: Vector3 = Vector3(heading.x, 0.0, heading.z)
 	if flat.length_squared() > 0.001:
 		flat = flat.normalized()
@@ -104,7 +114,14 @@ func toggle_glide(heading: Vector3, base_speed: float) -> bool:
 		body.velocity.x = flat.x * speed
 		body.velocity.z = flat.z * speed
 	state_changed.emit(state)
-	notice.emit("Planador aberto. Pouse ou pressione G para recolher.")
+	notice.emit("Planador aberto. Solte o Espaço para recolher.")
+	return true
+
+func close_glider() -> bool:
+	if not is_flying():
+		return false
+	_close(State.AIR)
+	notice.emit("Planador recolhido. Você está caindo.")
 	return true
 
 func tick(delta: float, grounded_now: bool) -> void:
@@ -118,6 +135,7 @@ func tick(delta: float, grounded_now: bool) -> void:
 		state_changed.emit(state)
 	if grounded_now and state == State.AIR and body.velocity.y <= 0.0:
 		state = State.GROUND
+		jumps_used = 0
 		state_changed.emit(state)
 	if grounded_now:
 		coyote = catalog.jump_coyote
@@ -147,6 +165,7 @@ func _jump() -> void:
 	state = State.AIR
 	buffered_jump = 0.0
 	coyote = 0.0
+	jumps_used = 1
 	body.velocity.y = catalog.jump_impulse
 	state_changed.emit(state)
 
@@ -159,6 +178,7 @@ func _close(next_state: int) -> void:
 func _land() -> void:
 	state = State.GROUND
 	descend = false
+	jumps_used = 0
 	cooldown = catalog.fly_cooldown
 	state_changed.emit(state)
 	notice.emit("Pouso concluído. O planador se recompõe.")

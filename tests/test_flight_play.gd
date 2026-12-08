@@ -25,8 +25,15 @@ func run() -> void:
 	await process_frame
 	await physics_frame
 	check(game.ready_to_play and game.flight.is_grounded(), "game starts grounded in the real physics loop")
-	game._command("glide")
-	check(game.flight.state == FlightComponent.State.TAKEOFF and game.wings.visible, "takeoff reaches the real loop with wings visible")
+	game._command("jump")
+	await physics_frame
+	await physics_frame
+	check(game.flight.state == FlightComponent.State.AIR and game.flight.jumps_used == 1, "first Space jumps in the real physics loop")
+	game._command("jump")
+	check(game.flight.jumps_used == 2 and game.player.velocity.y > 0.0, "second Space is the double jump")
+	Input.action_press("jump")
+	game._command("jump")
+	check(game.flight.state == FlightComponent.State.TAKEOFF and game.wings.visible, "holding the third Space opens the glider with wings visible")
 	await physics_frame
 	await physics_frame
 	check(game.wings.deploy > 0.1 and game.wings.right_wing.scale.x > 0.45, "wings unfold during live physics")
@@ -44,8 +51,9 @@ func run() -> void:
 	Input.action_release("descend")
 	await physics_frame
 	check(game.flight.state == FlightComponent.State.GLIDE, "releasing shift returns to the live glide")
-	game._command("glide")
-	check(not game.gliding and game.flight.state == FlightComponent.State.AIR, "closing the glider returns to free fall")
+	Input.action_release("jump")
+	await physics_frame
+	check(not game.gliding and game.flight.state == FlightComponent.State.AIR, "releasing Space closes the glider into free fall")
 	for frame: int in 20:
 		await physics_frame
 	check(not game.wings.visible, "wings retract in the real physics loop")

@@ -13,6 +13,11 @@ Concluir a estabilização solo com evidência de fricção real e, só depois, 
 - A worktree usa Git; manter mudanças isoladas e não sobrescrever saves/builds. Não houve commit/push nesta etapa.
 - Referência de escopo e arquitetura: `docs/superpowers/specs/2026-12-06-conclusao-projeto-design.md` e `docs/superpowers/plans/2026-12-06-conclusao-projeto.md`.
 
+## Alterações aprovadas em 2026-12-08
+- Etapa B iniciada: bug da autoquest (matar os mobs e não concluir/retornar ao NPC) corrigido — movimento manual cancela a autoquest e para o auto-combate (commit `bc5923b`).
+- Nova HUD (molde aprovado para implementação): rastreador de quests clicável à direita, globos de vida/vigor com moldura medieval na barra de skills inferior, minimapa circular, informações compactas sem ocupar a tela; referência de organização Nights Crow, sem cópia, usando o kit de molduras próprio.
+- Planador por pulo triplo no Espaço, substituindo a tecla G: Espaço pula, Espaço no ar dá pulo duplo, terceiro Espaço segurando abre o planador (voo baixo, descida suave, sem impulso para cima); soltar o Espaço recolhe, pousar recolhe e inicia cooldown; Shift continua mergulhando e o vigor continua drenando.
+
 ## Restrições
 - Godot 4.7.2, renderer GL Compatibility.
 - Não mudar balanceamento, regras ou schema de save sem defeito reproduzível e teste de regressão.

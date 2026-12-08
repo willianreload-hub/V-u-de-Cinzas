@@ -503,6 +503,8 @@ func _physics_process(delta: float) -> void:
 	if not world_builder.navigation_ready or NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map) == 0:
 		return
 	flight.set_descend(controls.descend_held())
+	if flight.is_flying() and not controls.jump_held():
+		flight.close_glider()
 	flight.tick(delta, player.is_on_floor())
 	gliding = flight.is_gliding()
 	glide_cooldown = flight.cooldown
@@ -773,7 +775,7 @@ func _toggle_mount() -> void:
 	var rarity: int = clampi(int(CATALOG.contracts[id].get("rarity", 0)), 0, CATALOG.RARITY_COLORS.size() - 1)
 	ride.set_mounted(true, CATALOG.RARITY_COLORS[rarity], state.mount_id())
 	player.visual.position.y = 0.85
-	hud.show_notice("%s responde ao chamado. M desmonta · G abre o planador." % state.mount_name())
+	hud.show_notice("%s responde ao chamado. M desmonta." % state.mount_name())
 
 func _dismount(notify: bool) -> void:
 	if not mounted:
@@ -784,19 +786,17 @@ func _dismount(notify: bool) -> void:
 	if notify:
 		hud.show_notice("Você desmonta.")
 
-func _toggle_glide() -> void:
-	if player.health.current <= 0:
-		return
-	if mounted:
-		_dismount(false)
-	var heading: Vector3 = controls.direction()
-	if heading.length_squared() < 0.001:
-		heading = Vector3(sin(player.visual.rotation.y), 0.0, cos(player.visual.rotation.y))
-	var base_speed: float = float(CATALOG.classes[state.data.class_id].speed)
-	flight.toggle_glide(heading.normalized(), base_speed)
-
 func _jump() -> void:
 	if player.health.current <= 0 or mounted:
+		return
+	if flight.can_open_glider():
+		# Third Space press: holding it opens the glider; releasing Space
+		# closes it again (checked every physics frame).
+		var heading: Vector3 = controls.direction()
+		if heading.length_squared() < 0.001:
+			heading = Vector3(sin(player.visual.rotation.y), 0.0, cos(player.visual.rotation.y))
+		var base_speed: float = float(CATALOG.classes[state.data.class_id].speed)
+		flight.open_glider(heading.normalized(), base_speed)
 		return
 	flight.request_jump()
 
@@ -1422,7 +1422,6 @@ func _command(action: String) -> void:
 		"summon": hud.show_tab("Invocação")
 		"collection": hud.show_tab("Coleções")
 		"mount": _toggle_mount()
-		"glide": _toggle_glide()
 		"jump": _jump()
 		"talk": _talk()
 		"close":

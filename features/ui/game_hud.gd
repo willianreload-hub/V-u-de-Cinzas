@@ -158,7 +158,7 @@ func configure(play: GameSession) -> void:
 	flight_fill = UIStyle.box(UIStyle.GREEN, UIStyle.GREEN, 0)
 	flight_bar.add_theme_stylebox_override("fill", flight_fill)
 	flight_column.add_child(flight_bar)
-	flight_hint = UIStyle.label("G abre · Espaço pula · Shift desce no voo", 14, UIStyle.MUTED)
+	flight_hint = UIStyle.label("Espaço pula · Espaço no ar: pulo duplo · segurar Espaço: planador · Shift desce", 14, UIStyle.MUTED)
 	flight_column.add_child(flight_hint)
 	var target_box: PanelContainer = PanelContainer.new()
 	target_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -350,10 +350,10 @@ func _build_character() -> void:
 func _build_help() -> void:
 	var target: int = view.quest_target
 	help.add_child(UIStyle.label("Prólogo jogável", 28, UIStyle.PAPER, true))
-	help.add_child(UIStyle.wrapped("1. Siga para as ruínas.\n2. Selecione um alvo com T ou clique.\n3. Use ataque e as três habilidades; auto combate é opcional (tecla 5).\n4. Derrote %d inimigos e receba o contrato.\n5. Equipe e melhore itens.\n6. Invoque, combine duplicatas e ative contratos.\n7. Monte com M e plana com G.\n8. Fale com aliados pela tecla E e receba contratos paralelos na aba Contratos.\n9. Siga até a Costa dos Ecos após o vale e salve para retomar." % target))
+	help.add_child(UIStyle.wrapped("1. Siga para as ruínas.\n2. Selecione um alvo com T ou clique.\n3. Use ataque e as três habilidades; auto combate é opcional (tecla 5).\n4. Derrote %d inimigos e receba o contrato.\n5. Equipe e melhore itens.\n6. Invoque, combine duplicatas e ative contratos.\n7. Monte com M; Espaço pula, Espaço no ar dá pulo duplo e segurar Espaço abre o planador.\n8. Fale com aliados pela tecla E e receba contratos paralelos na aba Contratos.\n9. Siga até a Costa dos Ecos após o vale e salve para retomar." % target))
 	help.add_child(UIStyle.separator())
 	help.add_child(UIStyle.label("Escopo desta versão", 23, UIStyle.COPPER, true))
-	help.add_child(UIStyle.wrapped("Vila, ruínas, vale, cripta e Costa dos Ecos; duas classes com três habilidades cada e graus evolutivos; loot, inventário, melhoria segura, forja, refinamento, invocação, combinação, garantia por falhas, coleções, runas, alquimia, credo e save. A Praça de Ashvale reúne seis NPCs: Vigia Iara abre contratos, Mestra Vael aprimora habilidades, Boticária Suri vende poções de vida e buffs, e Zelador Corvo abre o credo; Orin e Mael seguem no vale e na costa. Montarias ativas aceleram o deslocamento com M; o planador abre um salto planado com G e recarga. Proficiência de combate evolui por classe; runas e alquimia desbloqueiam no nível 55; sem teto de nível. Após o nível 55, eventos locais alteram o mundo, inimigos escalam e a Arena das Cinzas, no altar da cripta, libera três ondas e metas persistentes na aba Metas. A aba Crônica registra o prólogo, os oito capítulos e o epílogo; o nome da região aparece no topo ao cruzar cada marco."))
+	help.add_child(UIStyle.wrapped("Vila, ruínas, vale, cripta e Costa dos Ecos; duas classes com três habilidades cada e graus evolutivos; loot, inventário, melhoria segura, forja, refinamento, invocação, combinação, garantia por falhas, coleções, runas, alquimia, credo e save. A Praça de Ashvale reúne seis NPCs: Vigia Iara abre contratos, Mestra Vael aprimora habilidades, Boticária Suri vende poções de vida e buffs, e Zelador Corvo abre o credo; Orin e Mael seguem no vale e na costa. Montarias ativas aceleram o deslocamento com M; o planador abre segurando Espaço após o pulo duplo, com recarga. Proficiência de combate evolui por classe; runas e alquimia desbloqueiam no nível 55; sem teto de nível. Após o nível 55, eventos locais alteram o mundo, inimigos escalam e a Arena das Cinzas, no altar da cripta, libera três ondas e metas persistentes na aba Metas. A aba Crônica registra o prólogo, os oito capítulos e o epílogo; o nome da região aparece no topo ao cruzar cada marco."))
 	help.add_child(UIStyle.label("Etapas seguintes", 23, UIStyle.COPPER, true))
 	help.add_child(UIStyle.wrapped("Ampliação de classes e avanços, alquimia completa, novas regiões e dungeons. Depois: infusão, potencial, espíritos, cartas, transcendência e forja avançada. Sistemas online requerem servidor separado."))
 	help.add_child(UIStyle.separator())
@@ -589,7 +589,7 @@ func update_flight(flying: bool, stamina_ratio: float, cooldown: float, state_na
 		flight_hint.text = "Aguarde para abrir o planador novamente"
 	else:
 		flight_label.text = "Pronto · vigor %d%%" % roundi(ratio * 100.0)
-		flight_hint.text = "G abre · Espaço pula · Shift desce no voo"
+		flight_hint.text = "Espaço pula · Espaço no ar: pulo duplo · segurar Espaço: planador · Shift desce"
 
 func update_skills(entries: Array) -> void:
 	for slot: int in skill_buttons.size():
