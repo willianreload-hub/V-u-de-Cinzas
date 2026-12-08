@@ -158,6 +158,7 @@ func build() -> void:
 	_build_forge()
 	_build_market_goods()
 	_build_villagers()
+	_build_region_details()
 	_build_navigation()
 	var shrine: MeshInstance3D = MeshInstance3D.new()
 	var ring: TorusMesh = TorusMesh.new()
@@ -688,3 +689,101 @@ func _label(text: String, point: Vector3, color: Color, font_size: int = 38) -> 
 	label_material.no_depth_test = true
 	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(label)
+
+func _build_region_details() -> void:
+	# Fogueiras (equivalente Free Fire), estátuas (equivalente Necropoly),
+	# placas de madeira (equivalente Medieval Props) e vento com folhas.
+	for point: Vector3 in [Vector3(-6, 0, 6), Vector3(6, 0, -18), Vector3(-6, 0, -52), Vector3(6, 0, -112), Vector3(-5, 0, -136)]:
+		_campfire(point)
+	for point: Vector3 in [Vector3(-9, 0, -24), Vector3(9, 0, -24), Vector3(-10, 0, -80), Vector3(10, 0, -80), Vector3(-8, 0, -148), Vector3(8, 0, -148)]:
+		_statue(point)
+	for row: Array in [["Ruínas →", Vector3(3.2, 0, -2)], ["Vale →", Vector3(3.2, 0, -40)], ["Cripta →", Vector3(3.2, 0, -68)], ["Costa →", Vector3(3.2, 0, -98)], ["Farol →", Vector3(3.2, 0, -132)]]:
+		_signpost(str(row[0]), row[1])
+	for point: Vector3 in [Vector3(0, 0, 10), Vector3(0, 0, -30), Vector3(0, 0, -58), Vector3(0, 0, -118)]:
+		_wind_leaves(point)
+
+func _campfire(point: Vector3) -> void:
+	for i: int in 5:
+		var log_mesh: MeshInstance3D = _cylinder(point + Vector3(cos(i * 1.26) * 0.35, 0.12, sin(i * 1.26) * 0.35), 0.07, 0.09, 0.9, "4a3826")
+		log_mesh.rotation_degrees = Vector3(90, i * 72, 0)
+	var flame: GPUParticles3D = GPUParticles3D.new()
+	flame.amount = 36
+	flame.lifetime = 0.9
+	var process: ParticleProcessMaterial = ParticleProcessMaterial.new()
+	process.direction = Vector3(0, 1, 0)
+	process.spread = 18.0
+	process.initial_velocity_min = 0.8
+	process.initial_velocity_max = 1.6
+	process.gravity = Vector3(0, 0.6, 0)
+	process.scale_min = 0.08
+	process.scale_max = 0.18
+	process.color = Color("ff9a3a")
+	flame.process_material = process
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = Vector2(0.3, 0.3)
+	var quad_mat: StandardMaterial3D = StandardMaterial3D.new()
+	quad_mat.albedo_color = Color("ff9a3a")
+	quad_mat.emission_enabled = true
+	quad_mat.emission = Color("ff7a1a")
+	quad_mat.emission_energy_multiplier = 2.0
+	quad_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	quad_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	quad.material = quad_mat
+	flame.draw_pass_1 = quad
+	flame.position = point + Vector3(0, 0.35, 0)
+	add_child(flame)
+	flame.emitting = true
+	var light: OmniLight3D = OmniLight3D.new()
+	light.position = point + Vector3(0, 1.1, 0)
+	light.light_color = Color("ffb35c")
+	light.light_energy = 1.8
+	light.omni_range = 8.0
+	add_child(light)
+
+func _statue(point: Vector3) -> void:
+	_box(point + Vector3(0, 0.5, 0), Vector3(1.1, 1.0, 1.1), "5b6360", true)
+	_cylinder(point + Vector3(0, 1.9, 0), 0.32, 0.45, 1.8, "6c7571")
+	var head: MeshInstance3D = MeshInstance3D.new()
+	var sphere: SphereMesh = SphereMesh.new()
+	sphere.radius = 0.34
+	sphere.height = 0.68
+	head.mesh = sphere
+	head.material_override = _material("77807b")
+	head.position = point + Vector3(0, 3.05, 0)
+	add_child(head)
+	for side: float in [-1.0, 1.0]:
+		var wing: MeshInstance3D = _box(point + Vector3(side * 0.65, 2.45, -0.25), Vector3(0.85, 1.15, 0.12), "646e69")
+		wing.rotation_degrees = Vector3(-12, side * 28, side * 18)
+
+func _signpost(text: String, point: Vector3) -> void:
+	_cylinder(point + Vector3(0, 0.9, 0), 0.06, 0.08, 1.8, "5a4630")
+	_box(point + Vector3(0.45, 1.55, 0), Vector3(1.15, 0.34, 0.08), "7a5c38")
+	_label(text, point + Vector3(0.45, 1.62, 0.12), Color("ffe9bb"), 30)
+
+func _wind_leaves(point: Vector3) -> void:
+	var leaves: GPUParticles3D = GPUParticles3D.new()
+	leaves.amount = 42
+	leaves.lifetime = 3.2
+	var process: ParticleProcessMaterial = ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(9, 2.2, 9)
+	process.direction = Vector3(1, 0.15, 0.3)
+	process.spread = 24.0
+	process.initial_velocity_min = 1.2
+	process.initial_velocity_max = 2.6
+	process.gravity = Vector3(0, -0.35, 0)
+	process.scale_min = 0.03
+	process.scale_max = 0.07
+	process.color = Color("c9b37a")
+	leaves.process_material = process
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = Vector2(0.12, 0.12)
+	var quad_mat: StandardMaterial3D = StandardMaterial3D.new()
+	quad_mat.albedo_color = Color("c9b37a")
+	quad_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	quad_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	quad.material = quad_mat
+	leaves.draw_pass_1 = quad
+	leaves.position = point + Vector3(0, 2.2, 0)
+	add_child(leaves)
+	leaves.emitting = true

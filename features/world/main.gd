@@ -625,6 +625,7 @@ func _physics_process(delta: float) -> void:
 		_update_enemy_ai(enemy, delta)
 	_refresh_enemy_nameplates()
 	_refresh_npc_nameplates()
+	_refresh_minimap()
 	session.set_position(player.position)
 	_update_region()
 	var look_target: Vector3 = player.position + Vector3(0, 1, 0)
@@ -1706,3 +1707,28 @@ func _apply_equipment_visual() -> void:
 	player.visual.apply_equipment_visual(
 		str(weapon.get("definition", "")), int(weapon.get("enhancement", 0)), int(weapon_def.get("rarity", 0)),
 		str(armor.get("definition", "")), int(armor.get("enhancement", 0)), int(armor_def.get("rarity", 0)))
+
+func _quest_destination() -> Vector3:
+	if bool(session.view().claim_enabled):
+		var npc: Dictionary = _active_quest_npc()
+		if not npc.is_empty():
+			return (npc.node as Node3D).position
+	match str(session.view().travel_target):
+		"boss": return Vector3(0, 0, -26)
+		"vale": return Vector3(0, 0, -50)
+		"dungeon": return Vector3(0, 0, -72)
+		"coast": return Vector3(0, 0, -104)
+		"lighthouse": return Vector3(0, 0, -140)
+		_: return Vector3(0, 0, -14)
+
+func _refresh_minimap() -> void:
+	if hud == null or hud.minimap_view == null:
+		return
+	var npc_points: Array[Vector3] = []
+	for npc: Dictionary in npcs:
+		npc_points.append((npc.node as Node3D).position)
+	var enemy_points: Array[Vector3] = []
+	for enemy: CombatActor in enemies:
+		if is_instance_valid(enemy) and enemy.health.current > 0 and player.position.distance_to(enemy.position) < 45.0:
+			enemy_points.append(enemy.position)
+	hud.minimap_view.update_positions(player.position, _quest_destination(), npc_points, enemy_points)

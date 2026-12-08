@@ -152,6 +152,7 @@ var quest: Label
 var quest_title: Label
 var side_quests: Label
 var minimap_region: Label
+var minimap_view: Minimap
 var travel_button: Button
 var claim: Button
 var pane: PanelContainer
@@ -274,28 +275,21 @@ func configure(play: GameSession) -> void:
 	menu_button = UIStyle.button("Menu", _return_to_menu)
 	menu_button.custom_minimum_size = Vector2(64, 36)
 	header_row.add_child(menu_button)
-	# Circular minimap placeholder, top-left, with the region under it.
-	var minimap: PanelContainer = PanelContainer.new()
-	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	minimap.offset_left = 16
-	minimap.offset_right = 126
-	minimap.offset_top = 12
-	minimap.offset_bottom = 122
-	var minimap_style: StyleBoxFlat = UIStyle.box(Color(0.10, 0.16, 0.13, 0.88), UIStyle.COPPER, 0)
-	minimap_style.set_corner_radius_all(55)
-	minimap_style.set_border_width_all(2)
-	minimap.add_theme_stylebox_override("panel", minimap_style)
-	add_child(minimap)
-	var minimap_mark: Label = UIStyle.label("◆", 22, Color("ffe08a"))
-	minimap_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	minimap_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	minimap.add_child(minimap_mark)
+	# Minimapa real circular, canto superior esquerdo.
+	minimap_view = Minimap.new()
+	minimap_view.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	minimap_view.offset_left = 16
+	minimap_view.offset_right = 146
+	minimap_view.offset_top = 12
+	minimap_view.offset_bottom = 142
+	minimap_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(minimap_view)
 	minimap_region = UIStyle.label("", 12, Color("ffe9bb"), true)
 	minimap_region.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	minimap_region.offset_left = 0
-	minimap_region.offset_right = 142
-	minimap_region.offset_top = 126
-	minimap_region.offset_bottom = 148
+	minimap_region.offset_right = 162
+	minimap_region.offset_top = 146
+	minimap_region.offset_bottom = 168
 	minimap_region.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	minimap_region.add_theme_color_override("font_shadow_color", UIStyle.INK)
 	minimap_region.add_theme_constant_override("shadow_offset_x", 1)
