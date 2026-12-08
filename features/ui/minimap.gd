@@ -53,3 +53,6 @@ func _draw() -> void:
 		quest_point + Vector2(0, 6), quest_point + Vector2(-5, 0)]), Color("ffe08a"))
 	draw_circle(_to_map(player_position), 4.0, Color("ffd76a"))
 	draw_arc(center, radius - 1.5, 0, TAU, 48, Color("b98d5e"), 2.5)
+	draw_texture_rect(UIStyle.ORB_RING, Rect2(Vector2(-6, -6), size + Vector2(12, 12)), false)
+	var n_font: Font = UIStyle.DISPLAY
+	draw_string(n_font, Vector2(center.x - 5, 14), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("ffe9bb"))

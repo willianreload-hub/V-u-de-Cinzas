@@ -12,22 +12,40 @@ const GREEN: Color = Color("80b8a3")
 const RED: Color = Color("c97970")
 const DISPLAY: Font = preload("res://assets/fonts/cinzel.ttf")
 const BODY: Font = preload("res://assets/fonts/source_sans.ttf")
+const HEAVY_FRAME: Texture2D = preload("res://assets/ui/frames/heavy_frame.png")
+const ORB_RING: Texture2D = preload("res://assets/ui/frames/orb_ring.png")
 
 static func box(color: Color, border: Color = BRONZE_DARK, margin: int = 12) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = color
 	style.border_color = border
-	style.set_border_width_all(1)
+	style.set_border_width_all(2)
 	style.set_content_margin_all(margin)
-	style.set_corner_radius_all(6)
+	style.set_corner_radius_all(2)
 	style.shadow_color = Color(0, 0, 0, 0.45)
 	style.shadow_size = 4
 	style.shadow_offset = Vector2(0, 2)
 	return style
 
-static func panel_box(margin: int = 20) -> StyleBoxFlat:
-	var style: StyleBoxFlat = box(Color(0.04, 0.055, 0.08, 0.92), BRONZE_DARK, margin)
-	style.set_border_width_all(2)
+static func panel_box(margin: int = 20) -> StyleBoxTexture:
+	# Moldura pesada própria (metal negro, bronze, caveiras nos cantos),
+	# 9-slice: cantos não deformam em nenhuma resolução.
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = HEAVY_FRAME
+	style.texture_margin_left = 76
+	style.texture_margin_top = 76
+	style.texture_margin_right = 76
+	style.texture_margin_bottom = 76
+	style.set_content_margin_all(maxi(margin, 56))
+	style.modulate_color = Color(1, 1, 1, 0.97)
+	return style
+
+static func heavy_box(margin: int = 10) -> StyleBoxFlat:
+	# Versão compacta do visual pesado para barras/painéis pequenos,
+	# onde a moldura 9-slice com caveiras esmagaria o conteúdo.
+	var style: StyleBoxFlat = box(Color(0.04, 0.045, 0.06, 0.95), Color("8a6a3b"), margin)
+	style.set_border_width_all(3)
+	style.border_blend = true
 	return style
 
 static func build_theme() -> Theme:
@@ -55,6 +73,11 @@ static func build_theme() -> Theme:
 	theme.set_constant("separation", "HBoxContainer", 10)
 	theme.set_constant("h_separation", "GridContainer", 8)
 	theme.set_constant("v_separation", "GridContainer", 8)
+	theme.set_stylebox("scroll", "VScrollBar", box(Color(0.05, 0.05, 0.07, 0.9), BRONZE_DARK, 0))
+	theme.set_stylebox("grabber", "VScrollBar", box(Color("7a1d22"), GOLD, 0))
+	theme.set_stylebox("grabber_highlight", "VScrollBar", box(Color("a1272d"), GOLD, 0))
+	theme.set_stylebox("grabber_pressed", "VScrollBar", box(Color("c1272d"), GOLD, 0))
+	theme.set_constant("separation", "ScrollContainer", 6)
 	return theme
 
 static func label(text: String, size: int = 19, color: Color = PAPER, display: bool = false) -> Label:

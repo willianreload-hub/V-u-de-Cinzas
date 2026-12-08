@@ -84,9 +84,9 @@ func _build() -> void:
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, 52)
+		margin.add_theme_constant_override("margin_" + side, 28)
 	for side: String in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 36)
+		margin.add_theme_constant_override("margin_" + side, 20)
 	add_child(margin)
 	var column: VBoxContainer = VBoxContainer.new()
 	margin.add_child(column)
@@ -144,7 +144,8 @@ func _build() -> void:
 
 func _build_modes() -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size.x = 310
+	panel.add_theme_stylebox_override("panel", UIStyle.heavy_box(18))
+	panel.custom_minimum_size.x = 262
 	var column: VBoxContainer = VBoxContainer.new()
 	panel.add_child(column)
 	column.add_child(UIStyle.label("MODO DE JOGO", 15, UIStyle.COPPER))
@@ -193,7 +194,7 @@ func _refresh() -> void:
 
 func _build_slot(row: Dictionary) -> PanelContainer:
 	var card: PanelContainer = PanelContainer.new()
-	card.custom_minimum_size = Vector2(0, 176)
+	card.custom_minimum_size = Vector2(0, 148)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var border: Color = UIStyle.COPPER if bool(row.active) else Color("40525c")
 	card.add_theme_stylebox_override("panel", UIStyle.box(UIStyle.STEEL, border, 14))
@@ -218,7 +219,7 @@ func _build_slot(row: Dictionary) -> PanelContainer:
 	var thumb: TextureRect = TextureRect.new()
 	thumb.custom_minimum_size = Vector2(64, 80)
 	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var specific: String = "res://assets/ui/portraits/%s_%s.png" % [str(row.class_id), str(row.get("presentation_id", "masculine"))]
 	var fallback: String = "res://assets/ui/portraits/%s.png" % str(row.class_id)
 	thumb.texture = load(specific) if ResourceLoader.exists(specific) else load(fallback)
@@ -258,7 +259,8 @@ func _on_message(text: String) -> void:
 func _build_creation() -> void:
 	creation_overlay = _overlay()
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size.x = 1020
+	panel.custom_minimum_size = Vector2(920, 0)
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	creation_overlay.get_node("Center").add_child(panel)
 	var split: HBoxContainer = HBoxContainer.new()
 	panel.add_child(split)
@@ -266,20 +268,26 @@ func _build_creation() -> void:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.add_child(column)
 	var preview: VBoxContainer = VBoxContainer.new()
-	preview.custom_minimum_size.x = 380
+	preview.custom_minimum_size.x = 312
 	split.add_child(preview)
 	preview_portrait = TextureRect.new()
-	preview_portrait.custom_minimum_size = Vector2(380, 340)
+	preview_portrait.custom_minimum_size = Vector2(312, 248)
 	preview_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	preview_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	preview_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview.add_child(preview_portrait)
 	preview_story = UIStyle.wrapped("", UIStyle.MUTED)
 	preview.add_child(preview_story)
 	preview_stats = UIStyle.wrapped("", UIStyle.COPPER)
 	preview.add_child(preview_stats)
 	preview.add_child(UIStyle.label("HABILIDADES", 14, UIStyle.COPPER))
+	var skills_scroll: ScrollContainer = ScrollContainer.new()
+	skills_scroll.custom_minimum_size = Vector2(0, 132)
+	skills_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	skills_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preview.add_child(skills_scroll)
 	preview_skills = UIStyle.wrapped("", UIStyle.PAPER)
-	preview.add_child(preview_skills)
+	preview_skills.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	skills_scroll.add_child(preview_skills)
 	column.add_child(UIStyle.label("NOVO HERÓI", 15, UIStyle.COPPER))
 	column.add_child(UIStyle.label("Quem atravessa o véu?", 32, UIStyle.PAPER, true))
 	column.add_child(UIStyle.wrapped("Escolha um nome e um caminho. Você poderá trocar de classe dentro do mundo, mas a jornada começa com a sua escolha.", UIStyle.MUTED))
@@ -415,7 +423,7 @@ func _create_character_from_form() -> bool:
 func _build_delete() -> void:
 	delete_overlay = _overlay()
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size.x = 470
+	panel.custom_minimum_size.x = 430
 	delete_overlay.get_node("Center").add_child(panel)
 	var column: VBoxContainer = VBoxContainer.new()
 	panel.add_child(column)
@@ -456,7 +464,7 @@ func _build_settings() -> void:
 	settings.load_settings()
 	settings_overlay = _overlay()
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size.x = 540
+	panel.custom_minimum_size.x = 500
 	settings_overlay.get_node("Center").add_child(panel)
 	var column: VBoxContainer = VBoxContainer.new()
 	panel.add_child(column)
@@ -526,7 +534,7 @@ func _play_ui(path: String) -> void:
 func _build_account() -> void:
 	account_overlay = _overlay()
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size.x = 520
+	panel.custom_minimum_size.x = 480
 	account_overlay.get_node("Center").add_child(panel)
 	var column: VBoxContainer = VBoxContainer.new()
 	panel.add_child(column)

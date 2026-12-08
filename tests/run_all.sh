@@ -32,6 +32,7 @@ TESTS=(
 	test_dialogue.gd
 	test_navigation.gd
 	test_player_appearance.gd
+	test_layout.gd
 )
 
 if [[ ! -x "$GODOT" ]]; then

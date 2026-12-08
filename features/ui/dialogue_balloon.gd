@@ -34,18 +34,37 @@ const PORTRAITS: Dictionary = {"Vigia Iara": "npc_iara", "Mestra Vael": "npc_vae
 
 func _ready() -> void:
 	portrait = TextureRect.new()
-	portrait.custom_minimum_size = Vector2(150, 188)
+	portrait.custom_minimum_size = Vector2(96, 120)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	portrait.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	portrait.offset_left = 24
-	portrait.offset_right = 174
-	portrait.offset_top = -300
-	portrait.offset_bottom = -112
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# Retrato pequeno DENTRO da caixa inferior (referência Diablo).
+	portrait.anchor_left = 0.16
+	portrait.anchor_top = 0.66
+	portrait.anchor_right = 0.16
+	portrait.anchor_bottom = 0.97
+	portrait.offset_left = 30
+	portrait.offset_right = 126
+	portrait.offset_top = 30
+	portrait.offset_bottom = -30
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(portrait)
 	balloon.hide()
 	balloon.theme = UIStyle.build_theme()
+	var panel: PanelContainer = balloon.get_node("Panel") as PanelContainer
+	if panel != null:
+		panel.add_theme_stylebox_override("panel", UIStyle.panel_box(18))
+		# Conteúdo deslocado para abrir espaço ao retrato interno.
+		var heavy: StyleBoxTexture = panel.get_theme_stylebox("panel") as StyleBoxTexture
+		if heavy != null:
+			heavy.content_margin_left = 148
+			heavy.content_margin_top = 42
+	var template: Button = responses_menu.get_node_or_null("ResponseExample") as Button
+	if template != null:
+		template.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		template.custom_minimum_size.y = 30
+		for state: String in ["normal", "hover", "pressed", "focus"]:
+			var line_style: StyleBoxFlat = UIStyle.box(Color(0.10, 0.07, 0.05, 0.55) if state != "normal" else Color(0, 0, 0, 0.25), UIStyle.GOLD if state in ["hover", "focus"] else Color("4a3a28"), 6)
+			template.add_theme_stylebox_override(state, line_style)
 	balloon.gui_input.connect(_on_balloon_gui_input)
 	if responses_menu.next_action.is_empty():
 		responses_menu.next_action = next_action

@@ -87,6 +87,7 @@ class Orb:
 	func _draw() -> void:
 		if heart:
 			_draw_heart()
+			draw_texture_rect(UIStyle.ORB_RING, Rect2(Vector2(-8, -8), size + Vector2(16, 16)), false)
 			_draw_text(size * Vector2(0.5, 0.44))
 			return
 		var center: Vector2 = size * 0.5
@@ -110,6 +111,7 @@ class Orb:
 		draw_circle(center + Vector2(-radius * 0.35, -radius * 0.45), radius * 0.16, Color(1, 1, 1, 0.28))
 		if crescent:
 			_draw_crescent(center, radius)
+		draw_texture_rect(UIStyle.ORB_RING, Rect2(Vector2(-8, -8), size + Vector2(16, 16)), false)
 		_draw_text(center)
 
 	func _draw_text(center: Vector2) -> void:
@@ -158,6 +160,7 @@ var claim: Button
 var pane: PanelContainer
 var pane_scroll: ScrollContainer
 var pane_content: VBoxContainer
+var pane_title: Label
 var inventory: InventoryPanel
 var summon: SummonPanel
 var runes: RunePanelScript
@@ -246,11 +249,13 @@ func configure(play: GameSession) -> void:
 	theme = UIStyle.build_theme()
 	# Compact top-right header: chapter, systems, wallet, save, menu.
 	var header: PanelContainer = PanelContainer.new()
-	header.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	header.offset_left = -964
+	header.anchor_left = 0.30
+	header.anchor_right = 1.0
+	header.offset_left = 0
 	header.offset_right = -16
 	header.offset_top = 12
 	header.offset_bottom = 60
+	header.add_theme_stylebox_override("panel", UIStyle.heavy_box(16))
 	add_child(header)
 	_add_corners(header)
 	var header_row: HBoxContainer = HBoxContainer.new()
@@ -299,10 +304,11 @@ func configure(play: GameSession) -> void:
 	# Clicking the travel button auto-runs the quest or returns to the NPC.
 	var contract: PanelContainer = PanelContainer.new()
 	contract.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	contract.offset_left = -312
+	contract.offset_left = -300
 	contract.offset_right = -16
 	contract.offset_top = 72
 	contract.offset_bottom = 300
+	contract.add_theme_stylebox_override("panel", UIStyle.heavy_box(16))
 	add_child(contract)
 	_add_corners(contract)
 	var quest_box: VBoxContainer = VBoxContainer.new()
@@ -331,18 +337,20 @@ func configure(play: GameSession) -> void:
 	target_box.offset_right = 150
 	target_box.offset_top = 66
 	target_box.offset_bottom = 104
+	target_box.add_theme_stylebox_override("panel", UIStyle.heavy_box(14))
 	add_child(target_box)
 	_add_corners(target_box)
 	target_label = UIStyle.label("Nenhum alvo · T para selecionar", 15, UIStyle.MUTED)
 	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	target_box.add_child(target_label)
 	tutorial_panel = PanelContainer.new()
-	tutorial_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	tutorial_panel.offset_left = -330
-	tutorial_panel.offset_right = 330
+	tutorial_panel.anchor_left = 0.26
+	tutorial_panel.anchor_right = 0.74
+	tutorial_panel.offset_left = 0
+	tutorial_panel.offset_right = 0
 	tutorial_panel.offset_top = 140
 	tutorial_panel.offset_bottom = 238
-	tutorial_panel.add_theme_stylebox_override("panel", UIStyle.box(Color(0.08, 0.07, 0.04, 0.92), Color("d1ab6f"), 12))
+	tutorial_panel.add_theme_stylebox_override("panel", UIStyle.heavy_box(16))
 	add_child(tutorial_panel)
 	_add_corners(tutorial_panel)
 	var tutorial_box: VBoxContainer = VBoxContainer.new()
@@ -371,12 +379,20 @@ func configure(play: GameSession) -> void:
 	add_child(region_label)
 	# Bottom bar: life heart, identity/XP/skill icons, vigor orb, one piece.
 	var bottom_panel: PanelContainer = PanelContainer.new()
-	bottom_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	bottom_panel.offset_left = -468
-	bottom_panel.offset_right = 468
-	bottom_panel.offset_top = -216
-	bottom_panel.offset_bottom = -48
-	bottom_panel.add_theme_stylebox_override("panel", UIStyle.panel_box(18))
+	bottom_panel.anchor_left = 0.14
+	bottom_panel.anchor_right = 0.86
+	bottom_panel.anchor_top = 1.0
+	bottom_panel.anchor_bottom = 1.0
+	bottom_panel.offset_left = 0
+	bottom_panel.offset_right = 0
+	bottom_panel.offset_top = -212
+	bottom_panel.offset_bottom = -44
+	var bottom_style: StyleBoxTexture = UIStyle.panel_box(18)
+	bottom_style.content_margin_left = 52
+	bottom_style.content_margin_right = 52
+	bottom_style.content_margin_top = 30
+	bottom_style.content_margin_bottom = 30
+	bottom_panel.add_theme_stylebox_override("panel", bottom_style)
 	add_child(bottom_panel)
 	_add_corners(bottom_panel)
 	var bottom: HBoxContainer = HBoxContainer.new()
@@ -385,8 +401,8 @@ func configure(play: GameSession) -> void:
 	var life_column: VBoxContainer = VBoxContainer.new()
 	bottom.add_child(life_column)
 	hp = Orb.new()
-	hp.custom_minimum_size = Vector2(100, 96)
-	hp.heart = true
+	hp.custom_minimum_size = Vector2(112, 112)
+	hp.heart = false  # orbe de vida ornamentado (kit), não mais coração
 	hp.fill_color = Color("c1272d")
 	hp.caption = "VIDA"
 	hp.tooltip_text = "Vida"
@@ -407,7 +423,8 @@ func configure(play: GameSession) -> void:
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center_column.add_child(status_label)
 	xp = ProgressBar.new()
-	xp.custom_minimum_size = Vector2(544, 7)
+	xp.custom_minimum_size = Vector2(460, 7)
+	xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	xp.show_percentage = false
 	xp.add_theme_stylebox_override("fill", UIStyle.box(Color("7fd4c1"), Color("7fd4c1"), 0))
 	center_column.add_child(xp)
@@ -426,7 +443,7 @@ func configure(play: GameSession) -> void:
 	flight_panel = VBoxContainer.new()
 	bottom.add_child(flight_panel)
 	flight_bar = Orb.new()
-	flight_bar.custom_minimum_size = Vector2(96, 96)
+	flight_bar.custom_minimum_size = Vector2(112, 112)
 	flight_bar.crescent = true
 	flight_bar.fill_color = Color("2b6cb0")
 	flight_bar.caption = "VIGOR"
@@ -462,9 +479,12 @@ func configure(play: GameSession) -> void:
 	controls.add_theme_constant_override("shadow_offset_y", 2)
 	add_child(controls)
 	notice = UIStyle.label("Bem-vindo ao Pouso da Bruma. Explore as ruínas e cumpra seu primeiro contrato.", 17, UIStyle.PAPER)
-	notice.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	notice.offset_left = 340
-	notice.offset_right = -340
+	notice.anchor_left = 0.24
+	notice.anchor_right = 0.76
+	notice.anchor_top = 1.0
+	notice.anchor_bottom = 1.0
+	notice.offset_left = 0
+	notice.offset_right = 0
 	notice.offset_top = -260
 	notice.offset_bottom = -220
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -474,16 +494,35 @@ func configure(play: GameSession) -> void:
 	notice.add_theme_constant_override("shadow_offset_y", 2)
 	add_child(notice)
 	pane = PanelContainer.new()
-	pane.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	pane.offset_left = -496
-	pane.offset_right = -24
-	pane.offset_top = 72
-	pane.offset_bottom = -170
+	pane.anchor_left = 0.63
+	pane.anchor_right = 1.0
+	pane.anchor_top = 0.0
+	pane.anchor_bottom = 1.0
+	pane.offset_left = 0
+	pane.offset_right = -16
+	pane.offset_top = 68
+	pane.offset_bottom = -206
 	add_child(pane)
 	_add_corners(pane)
+	var pane_column: VBoxContainer = VBoxContainer.new()
+	pane.add_child(pane_column)
+	var pane_header: HBoxContainer = HBoxContainer.new()
+	pane_column.add_child(pane_header)
+	pane_title = UIStyle.label("", 20, UIStyle.GOLD, true)
+	pane_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pane_header.add_child(pane_title)
+	var pane_back: Button = UIStyle.button("← Voltar", close_panel)
+	pane_back.custom_minimum_size = Vector2(104, 36)
+	pane_header.add_child(pane_back)
+	var pane_close: Button = UIStyle.button("✕", close_panel)
+	pane_close.custom_minimum_size = Vector2(44, 36)
+	pane_close.tooltip_text = "Fechar (ESC)"
+	pane_header.add_child(pane_close)
+	pane_column.add_child(UIStyle.separator())
 	pane_scroll = ScrollContainer.new()
 	pane_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	pane.add_child(pane_scroll)
+	pane_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pane_column.add_child(pane_scroll)
 	pane_content = VBoxContainer.new()
 	pane_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pane_scroll.add_child(pane_content)
@@ -527,11 +566,14 @@ func configure(play: GameSession) -> void:
 	pane_content.add_child(help)
 	_build_help()
 	intro_panel = PanelContainer.new()
-	intro_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	intro_panel.offset_left = -340
-	intro_panel.offset_right = 340
-	intro_panel.offset_top = -230
-	intro_panel.offset_bottom = 230
+	intro_panel.anchor_left = 0.27
+	intro_panel.anchor_right = 0.73
+	intro_panel.anchor_top = 0.22
+	intro_panel.anchor_bottom = 0.78
+	intro_panel.offset_left = 0
+	intro_panel.offset_right = 0
+	intro_panel.offset_top = 0
+	intro_panel.offset_bottom = 0
 	add_child(intro_panel)
 	_add_corners(intro_panel)
 	var intro_box: VBoxContainer = VBoxContainer.new()
@@ -605,11 +647,13 @@ func _build_help() -> void:
 
 func show_tab(tab: String) -> void:
 	if current_tab == tab and pane.visible:
-		pane.hide()
-		current_tab = ""
+		close_panel()
 		return
 	current_tab = tab
 	pane.show()
+	if pane_title != null:
+		pane_title.text = tab.to_upper()
+	_layout_tutorial()
 	inventory.visible = tab == "Inventário"
 	summon.visible = tab == "Invocação"
 	runes.visible = tab == "Runas"
@@ -633,6 +677,13 @@ func _on_navigation_selected(id: int) -> void:
 func close_panel() -> void:
 	pane.hide()
 	current_tab = ""
+	_layout_tutorial()
+
+func _layout_tutorial() -> void:
+	# Banner do tutorial nunca fica sob o painel lateral aberto.
+	if tutorial_panel == null:
+		return
+	tutorial_panel.anchor_right = 0.60 if pane.visible else 0.74
 
 func open_service(service: String) -> void:
 	match service:
