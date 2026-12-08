@@ -232,6 +232,7 @@ func _spawn_npcs() -> void:
 		villager.rotation.y = atan2(-actor.position.x, -actor.position.z)
 		actor.add_child(villager)
 		_tint_hair(villager, _npc_color(str(definition.get("service", ""))))
+		_add_npc_prop(actor, id)
 		var anim: AnimationPlayer = AnimationPlayer.new()
 		anim.name = "VillagerAnim"
 		anim.add_animation_library(&"", VILLAGER_ANIMATIONS)
@@ -1572,3 +1573,88 @@ func _on_tutorial_advanced(_step: int) -> void:
 	add_child(burst)
 	burst.emitting = true
 	get_tree().create_timer(1.4).timeout.connect(burst.queue_free)
+
+func _add_npc_prop(actor: Node3D, id: String) -> void:
+	# Acessório próprio de cada NPC (primitivas; equivalente aos props medievais).
+	var prop: Node3D = Node3D.new()
+	prop.name = "NpcProp"
+	actor.add_child(prop)
+	match id:
+		"iara", "mael":
+			var lamp: MeshInstance3D = MeshInstance3D.new()
+			var box: BoxMesh = BoxMesh.new()
+			box.size = Vector3(0.22, 0.3, 0.22)
+			lamp.mesh = box
+			var mat: StandardMaterial3D = StandardMaterial3D.new()
+			mat.albedo_color = Color("ffca7a")
+			mat.emission_enabled = true
+			mat.emission = Color("ff9a2a")
+			mat.emission_energy_multiplier = 2.0
+			lamp.material_override = mat
+			lamp.position = Vector3(0.55, 1.05, 0.25)
+			prop.add_child(lamp)
+			var light: OmniLight3D = OmniLight3D.new()
+			light.light_color = Color("ffb35c")
+			light.light_energy = 1.2
+			light.omni_range = 6.0
+			light.position = lamp.position
+			prop.add_child(light)
+		"vael":
+			var staff: MeshInstance3D = MeshInstance3D.new()
+			var cyl: CylinderMesh = CylinderMesh.new()
+			cyl.top_radius = 0.03
+			cyl.bottom_radius = 0.04
+			cyl.height = 1.9
+			staff.mesh = cyl
+			staff.position = Vector3(0.5, 0.95, 0.15)
+			prop.add_child(staff)
+			var crystal: MeshInstance3D = MeshInstance3D.new()
+			var sphere: SphereMesh = SphereMesh.new()
+			sphere.radius = 0.11
+			sphere.height = 0.22
+			crystal.mesh = sphere
+			var cmat: StandardMaterial3D = StandardMaterial3D.new()
+			cmat.albedo_color = Color("9ad7ff")
+			cmat.emission_enabled = true
+			cmat.emission = Color("4aa8ff")
+			cmat.emission_energy_multiplier = 1.8
+			crystal.material_override = cmat
+			crystal.position = Vector3(0.5, 1.95, 0.15)
+			prop.add_child(crystal)
+		"suri":
+			for i: int in 3:
+				var flask: MeshInstance3D = MeshInstance3D.new()
+				var fsphere: SphereMesh = SphereMesh.new()
+				fsphere.radius = 0.09
+				fsphere.height = 0.18
+				flask.mesh = fsphere
+				var fmat: StandardMaterial3D = StandardMaterial3D.new()
+				fmat.albedo_color = [Color("5fd68a"), Color("ffb35c"), Color("b291da")][i]
+				fmat.emission_enabled = true
+				fmat.emission = fmat.albedo_color
+				fmat.emission_energy_multiplier = 0.7
+				flask.material_override = fmat
+				flask.position = Vector3(-0.45 + i * 0.22, 0.55, 0.45)
+				prop.add_child(flask)
+		"corvo":
+			var beak: MeshInstance3D = MeshInstance3D.new()
+			var cone: CylinderMesh = CylinderMesh.new()
+			cone.top_radius = 0.0
+			cone.bottom_radius = 0.09
+			cone.height = 0.34
+			beak.mesh = cone
+			var bmat: StandardMaterial3D = StandardMaterial3D.new()
+			bmat.albedo_color = Color("1a1a20")
+			beak.material_override = bmat
+			beak.rotation_degrees = Vector3(100, 0, 0)
+			beak.position = Vector3(0, 1.62, 0.28)
+			prop.add_child(beak)
+		"orin":
+			var bow: MeshInstance3D = MeshInstance3D.new()
+			var torus: TorusMesh = TorusMesh.new()
+			torus.inner_radius = 0.55
+			torus.outer_radius = 0.6
+			bow.mesh = torus
+			bow.rotation_degrees = Vector3(0, 90, 0)
+			bow.position = Vector3(-0.4, 1.1, -0.25)
+			prop.add_child(bow)

@@ -29,7 +29,21 @@ var _service_sent: bool = false
 @onready var responses_menu: DialogueResponsesMenu = %ResponsesMenu
 @onready var progress: Polygon2D = %Progress
 
+var portrait: TextureRect
+const PORTRAITS: Dictionary = {"Vigia Iara": "npc_iara", "Mestra Vael": "npc_vael", "Boticária Suri": "npc_suri", "Zelador Corvo": "npc_corvo", "Batedor Orin": "npc_orin", "Faroleiro Mael": "npc_mael"}
+
 func _ready() -> void:
+	portrait = TextureRect.new()
+	portrait.custom_minimum_size = Vector2(150, 188)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	portrait.offset_left = 24
+	portrait.offset_right = 174
+	portrait.offset_top = -300
+	portrait.offset_bottom = -112
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(portrait)
 	balloon.hide()
 	balloon.theme = UIStyle.build_theme()
 	balloon.gui_input.connect(_on_balloon_gui_input)
@@ -57,6 +71,10 @@ func apply_dialogue_line() -> void:
 	balloon.grab_focus()
 	character_label.visible = not dialogue_line.character.is_empty()
 	character_label.text = tr(dialogue_line.character, "dialogue")
+	var portrait_id: String = str(PORTRAITS.get(dialogue_line.character, ""))
+	portrait.visible = not portrait_id.is_empty()
+	if portrait.visible:
+		portrait.texture = load("res://assets/ui/portraits/%s.png" % portrait_id)
 	dialogue_label.hide()
 	dialogue_label.dialogue_line = dialogue_line
 	responses_menu.hide()

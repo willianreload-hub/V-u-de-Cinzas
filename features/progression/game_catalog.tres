@@ -130,12 +130,12 @@ fly_ceiling = 25.0
 fly_cooldown = 4.0
 main_quest_id = "main_01"
 npcs = {
-"iara": {"name": "Vigia Iara", "title": "Guardiã do pouso", "service": "missions", "at": Vector3(-5.5, 0, 13.5), "bounty": "bounty_ruins", "dialogue": "res://features/dialogue/npcs/iara.dialogue"},
-"vael": {"name": "Mestra Vael", "title": "Instrutora de combate", "service": "skills", "at": Vector3(9.5, 0, 2.2), "dialogue": "res://features/dialogue/npcs/vael.dialogue"},
-"suri": {"name": "Boticária Suri", "title": "Poções e elixires", "service": "potions", "at": Vector3(11.2, 0, 14.9), "dialogue": "res://features/dialogue/npcs/suri.dialogue"},
-"corvo": {"name": "Zelador Corvo", "title": "Bênçãos e credo", "service": "buffs", "at": Vector3(-11.0, 0, 2.3), "dialogue": "res://features/dialogue/npcs/corvo.dialogue"},
-"orin": {"name": "Batedor Orin", "title": "Olhos do vale", "at": Vector3(-6, 0, -48), "bounty": "bounty_vale", "dialogue": "res://features/dialogue/npcs/orin.dialogue"},
-"mael": {"name": "Faroleiro Mael", "title": "Voz da costa", "at": Vector3(6, 0, -106), "bounty": "bounty_coast", "dialogue": "res://features/dialogue/npcs/mael.dialogue"}
+"iara": {"story": "Iara guardava o portão norte quando as cinzas caíram e nunca abandonou o posto. Dizem que sua lanterna nunca apaga porque ela alimenta a chama com os nomes dos que protege.", "name": "Vigia Iara", "title": "Guardiã do pouso", "service": "missions", "at": Vector3(-5.5, 0, 13.5), "bounty": "bounty_ruins", "dialogue": "res://features/dialogue/npcs/iara.dialogue"},
+"vael": {"story": "Vael treinou três gerações de vigias e coleciona técnicas como outros colecionam cicatrizes. Só ensina quem paga em ouro — e em atenção.", "name": "Mestra Vael", "title": "Instrutora de combate", "service": "skills", "at": Vector3(9.5, 0, 2.2), "dialogue": "res://features/dialogue/npcs/vael.dialogue"},
+"suri": {"story": "Suri aprendeu alquimia com a avó, entre frascos de névoa engarrafada. Suas poções têm gosto de chuva, mas funcionam.", "name": "Boticária Suri", "title": "Poções e elixires", "service": "potions", "at": Vector3(11.2, 0, 14.9), "dialogue": "res://features/dialogue/npcs/suri.dialogue"},
+"corvo": {"story": "Ninguém viu o rosto do Zelador Corvo. Ele recolhe juramentos quebrados e os guarda sob a máscara, até que alguém os reclame.", "name": "Zelador Corvo", "title": "Bênçãos e credo", "service": "buffs", "at": Vector3(-11.0, 0, 2.3), "dialogue": "res://features/dialogue/npcs/corvo.dialogue"},
+"orin": {"story": "Orin conhece cada pedra do Vale das Cinzas pelo som que faz sob a bota. Se ele diz para não seguir, não siga.", "name": "Batedor Orin", "title": "Olhos do vale", "at": Vector3(-6, 0, -48), "bounty": "bounty_vale", "dialogue": "res://features/dialogue/npcs/orin.dialogue"},
+"mael": {"story": "Mael acende o farol todas as noites para navios que já não vêm. A costa responde com ecos — e ele responde de volta.", "name": "Faroleiro Mael", "title": "Voz da costa", "at": Vector3(6, 0, -106), "bounty": "bounty_coast", "dialogue": "res://features/dialogue/npcs/mael.dialogue"}
 }
 side_contracts = {
 "bounty_ruins": {"npc": "iara", "title": "Registro de peles", "description": "Elimine devoradores das ruínas para o registro da Vigia Iara.", "archetype": "raider", "target": 6, "reward_gold": 260, "reward_materials": 2, "reward_xp": 140},

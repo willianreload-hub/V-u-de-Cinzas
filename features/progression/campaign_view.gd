@@ -83,6 +83,7 @@ var tutorial_active: bool = false
 var tutorial_title: String = ""
 var tutorial_text: String = ""
 var tutorial_npc: String = ""
+var npc_stories: Array[Dictionary] = []
 
 static func build(state: CampaignState) -> CampaignView:
 	var view: CampaignView = CampaignView.new()
@@ -93,6 +94,9 @@ static func build(state: CampaignState) -> CampaignView:
 	var progress: Dictionary = state.progress()
 	var stats: Dictionary = state.stats()
 	view.class_id = str(data.class_id)
+	for npc_id: String in catalog.npcs:
+		var npc: Dictionary = catalog.npcs[npc_id]
+		view.npc_stories.append({"name": str(npc.get("name", npc_id)), "title": str(npc.get("title", "")), "story": str(npc.get("story", ""))})
 	view.tutorial_active = state.tutorial_active()
 	if view.tutorial_active:
 		var step: Dictionary = state.tutorial_step()

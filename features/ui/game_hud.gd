@@ -761,6 +761,11 @@ func _refresh_chronicle() -> void:
 		var progress_text: String = "Concluído" if status == "claimed" else "Em curso · %d/%d" % [int(chapter.get("progress", 0)), int(chapter.get("target", 1))]
 		chronicle.add_child(UIStyle.label(progress_text, 17, UIStyle.GREEN if status == "claimed" else UIStyle.PAPER))
 		chronicle.add_child(UIStyle.separator())
+	chronicle.add_child(UIStyle.separator())
+	chronicle.add_child(UIStyle.label("Gente de Ashvale", 25, UIStyle.PAPER, true))
+	for npc: Dictionary in view.npc_stories:
+		chronicle.add_child(UIStyle.label("%s · %s" % [str(npc.name), str(npc.title)], 20, UIStyle.COPPER))
+		chronicle.add_child(UIStyle.wrapped(str(npc.story)))
 	if view.campaign_complete:
 		chronicle.add_child(UIStyle.label(view.epilogue_title, 20, UIStyle.COPPER))
 		chronicle.add_child(UIStyle.wrapped(view.epilogue_text))
