@@ -140,7 +140,7 @@ func _build() -> void:
 	var hint_label: Label = UIStyle.label("Single-player offline · progresso local", 15, UIStyle.MUTED)
 	hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.add_child(hint_label)
-	hint.add_child(UIStyle.label("v0.6.0", 15, UIStyle.MUTED))
+	hint.add_child(UIStyle.label("v0.7.0", 15, UIStyle.MUTED))
 
 func _build_modes() -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()

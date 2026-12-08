@@ -117,6 +117,10 @@ func run() -> void:
 		expected.milestones = {}
 		expected.elites = 0
 		expected.story = {}
+		expected.appearance_tint = "cobre"
+		expected.tutorial = {"step": 7, "done": true}
+		expected.learned_skills = []
+		expected.skill_loadout = []
 		check(migrated.to_legacy() == expected, "legacy roundtrip")
 		var reloaded: WorldState = WorldState.from_snapshot(migrated.to_snapshot())
 		check(reloaded != null, "v3 snapshot reloads")

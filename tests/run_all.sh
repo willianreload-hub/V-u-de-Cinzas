@@ -26,6 +26,12 @@ TESTS=(
 	test_status.gd
 	test_combat_feedback.gd
 	test_audio.gd
+	test_settings.gd
+	test_tutorial.gd
+	test_skill_vfx.gd
+	test_dialogue.gd
+	test_navigation.gd
+	test_player_appearance.gd
 )
 
 if [[ ! -x "$GODOT" ]]; then
