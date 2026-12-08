@@ -3,9 +3,19 @@ extends RefCounted
 
 signal changed
 signal message(text: String)
+signal tutorial_advanced(step: int)
 
 const SCHEMA: int = 1
 const PROFICIENCY_BASE: int = 40
+const TUTORIAL_STEPS: Array[Dictionary] = [
+	{"id": "talk_iara", "npc": "iara", "title": "Tutorial 1/7 · Fale com a Vigia Iara", "text": "Use WASD para andar até a Iara e aperte E para falar.", "reward": 20},
+	{"id": "buy_potion", "npc": "suri", "title": "Tutorial 2/7 · Compre uma poção", "text": "Fale com a Boticária Suri e compre uma Poção de vida.", "reward": 20},
+	{"id": "equip_armor", "npc": "", "title": "Tutorial 3/7 · Equipe sua armadura", "text": "Abra o inventário (I) e equipe a armadura básica.", "reward": 20},
+	{"id": "enhance", "npc": "", "title": "Tutorial 4/7 · Fortaleça um equipamento", "text": "No inventário, melhore sua arma ou armadura (+1).", "reward": 30},
+	{"id": "learn_skill", "npc": "vael", "title": "Tutorial 5/7 · Aprenda sua 1ª habilidade", "text": "Fale com a Mestra Vael e compre sua primeira habilidade.", "reward": 30},
+	{"id": "train_combat", "npc": "", "title": "Tutorial 6/7 · Treino de combate", "text": "Derrote 1 inimigo usando ataque básico (clique/1) e sua habilidade.", "reward": 40},
+	{"id": "return_iara", "npc": "iara", "title": "Tutorial 7/7 · Volte à Vigia Iara", "text": "Retorne à Iara para concluir o tutorial e liberar a missão principal.", "reward": 100},
+]
 var catalog: GameCatalog
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var store: SaveRepository = SaveRepository.new()
@@ -53,6 +63,9 @@ func new_campaign() -> void:
 		"potion_buff": {},
 		"creed": {},
 		"skills": {},
+		"tutorial": {"step": 0, "done": false},
+		"learned_skills": [],
+		"skill_loadout": [],
 		"side_contracts": {},
 		"arena_clears": 0,
 		"milestones": {},
@@ -369,7 +382,10 @@ func equip(uid: int) -> bool:
 		return false
 	var next: Dictionary = data.duplicate(true)
 	next.equipment[definition.slot] = uid
-	return _commit(next, str(definition.name) + " equipado.")
+	var ok: bool = _commit(next, str(definition.name) + " equipado.")
+	if ok and str(definition.slot) == "armor":
+		tutorial_event("equip_armor")
+	return ok
 
 func enhance(uid: int) -> bool:
 	var item: Dictionary = item_by_uid(uid)
@@ -385,7 +401,10 @@ func enhance(uid: int) -> bool:
 	for instance: Dictionary in next.items:
 		if instance.uid == uid:
 			instance.enhancement += 1
-	return _commit(next, "Equipamento melhorado com sucesso.")
+	var ok: bool = _commit(next, "Equipamento melhorado com sucesso.")
+	if ok:
+		tutorial_event("enhance")
+	return ok
 
 func register_item(uid: int) -> bool:
 	var item: Dictionary = item_by_uid(uid)
@@ -450,7 +469,10 @@ func reward_enemy(boss: bool = false, archetype: String = "", elite: bool = fals
 		var rune_id: String = str(rune_pool[rng.randi_range(0, rune_pool.size() - 1)])
 		next.runes[rune_id] = int(next.runes.get(rune_id, 0)) + 1
 		rune_text = " · runa %s" % str(catalog.runes[rune_id].name)
-	return _commit(next, "+%d XP%s%s%s%s" % [xp, level_text, loot_text, rune_text, mastery_text])
+	var ok: bool = _commit(next, "+%d XP%s%s%s%s" % [xp, level_text, loot_text, rune_text, mastery_text])
+	if ok:
+		tutorial_event("train_combat")
+	return ok
 
 func claim_quest() -> bool:
 	var active: String = str(data.active_quest)
@@ -676,7 +698,10 @@ func buy_potion(id: String, amount: int = 1) -> bool:
 	var next: Dictionary = data.duplicate(true)
 	next.gold -= gold
 	next.potions[id] = int(next.potions.get(id, 0)) + amount
-	return _commit(next, "%s ×%d adquirida." % [str(definition.name), amount])
+	var ok: bool = _commit(next, "%s ×%d adquirida." % [str(definition.name), amount])
+	if ok:
+		tutorial_event("buy_potion")
+	return ok
 
 func drink_potion(id: String) -> Dictionary:
 	if not catalog.potions.has(id):
@@ -922,3 +947,41 @@ func _commit(next: Dictionary, text: String) -> bool:
 	changed.emit()
 	message.emit(text)
 	return true
+
+func tutorial_state() -> Dictionary:
+	var row: Variant = data.get("tutorial", {"step": 7, "done": true})
+	return row if row is Dictionary else {"step": 7, "done": true}
+
+func tutorial_active() -> bool:
+	return not bool(tutorial_state().get("done", true))
+
+func tutorial_step() -> Dictionary:
+	if not tutorial_active():
+		return {}
+	var step: int = clampi(int(tutorial_state().get("step", 0)), 0, TUTORIAL_STEPS.size() - 1)
+	return TUTORIAL_STEPS[step]
+
+func tutorial_event(event_id: String) -> bool:
+	if not tutorial_active():
+		return false
+	var step: Dictionary = tutorial_step()
+	var expected: String = str(step.get("id", ""))
+	var matches: bool = event_id == expected or (expected == "return_iara" and event_id == "talk_iara") or (expected == "talk_iara" and event_id == "talk_iara")
+	if not matches:
+		return false
+	var next: Dictionary = data.duplicate(true)
+	var index: int = int(tutorial_state().get("step", 0)) + 1
+	next.gold += int(step.get("reward", 0))
+	next.tutorial = {"step": index, "done": index >= TUTORIAL_STEPS.size()}
+	var text: String = "Tutorial concluído! +%d ouro. A missão principal foi liberada." % int(step.get("reward", 0)) if index >= TUTORIAL_STEPS.size() else "Passo concluído! +%d ouro." % int(step.get("reward", 0))
+	if not _commit(next, text):
+		return false
+	tutorial_advanced.emit(index)
+	return true
+
+func skip_tutorial() -> bool:
+	if not tutorial_active():
+		return false
+	var next: Dictionary = data.duplicate(true)
+	next.tutorial = {"step": TUTORIAL_STEPS.size(), "done": true, "skipped": true}
+	return _commit(next, "Tutorial pulado. Boa jornada!")

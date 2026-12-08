@@ -117,6 +117,7 @@ func _ready() -> void:
 	hud.menu_requested.connect(_return_to_menu)
 	player.health.changed.connect(hud.update_health)
 	session.changed.connect(_sync_character)
+	state.tutorial_advanced.connect(_on_tutorial_advanced)
 	session.potion_used.connect(_on_potion_used)
 	flight = FlightComponent.new()
 	flight.name = "Flight"
@@ -255,6 +256,18 @@ func _spawn_npcs() -> void:
 		label.position.y = 2.9
 		label.visible = false
 		actor.add_child(label)
+		var marker: Label3D = Label3D.new()
+		marker.name = "TutorialMarker"
+		marker.text = "!"
+		marker.font_size = 220
+		marker.modulate = Color("ffe08a")
+		marker.outline_size = 24
+		marker.outline_modulate = Color("3a2a08")
+		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		marker.no_depth_test = true
+		marker.position.y = 3.6
+		marker.visible = false
+		actor.add_child(marker)
 		npcs.append({
 			"id": id,
 			"name": str(definition.get("name", id)),
@@ -263,7 +276,8 @@ func _spawn_npcs() -> void:
 			"service": str(definition.get("service", "")),
 			"dialogue": str(definition.get("dialogue", "")),
 			"bounty": str(definition.get("bounty", "")),
-			"node": actor
+			"node": actor,
+			"marker": marker
 		})
 
 func _npc_color(service: String) -> Color:
@@ -315,6 +329,12 @@ func _refresh_npc_nameplates() -> void:
 			var is_quest_npc: bool = str(npc.get("id", "")) == quest_npc_id
 			label.text = _npc_nameplate_text(npc, is_quest_npc, quest_complete)
 			label.visible = is_nearest or is_quest_npc
+		var marker: Label3D = npc.get("marker")
+		if is_instance_valid(marker):
+			var tutorial_npc: String = str(state.tutorial_step().get("npc", "")) if state.tutorial_active() else ""
+			marker.visible = str(npc.get("id", "")) == tutorial_npc
+			if marker.visible:
+				marker.position.y = 3.6 + sin(Time.get_ticks_msec() / 280.0) * 0.18
 
 func _active_quest_npc_id() -> String:
 	var quest: Dictionary = CATALOG.quest(str(state.data.get("active_quest", "")))
@@ -353,6 +373,7 @@ func _talk() -> void:
 func _talk_to_npc(npc: Dictionary) -> void:
 	if is_instance_valid(active_dialogue_balloon) or npc.is_empty() or player.health.current <= 0:
 		return
+	state.tutorial_event("talk_" + str(npc.get("id", "")))
 	var dialogue_path: String = NpcDialogue.resource_path(str(npc.get("id", "")))
 	if dialogue_path.is_empty() or not ResourceLoader.exists(dialogue_path):
 		hud.show_notice("%s: %s" % [str(npc.get("name", "")), "Não consigo conversar agora; o serviço continua disponível pelo menu."])
@@ -1519,3 +1540,35 @@ func _return_to_menu() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and ready_to_play:
 		session.save_now()
+
+func _on_tutorial_advanced(_step: int) -> void:
+	# Moedas douradas próprias (equivalente ao Money VFX) sobre o jogador.
+	var burst: GPUParticles3D = GPUParticles3D.new()
+	burst.amount = 36
+	burst.one_shot = true
+	burst.explosiveness = 0.9
+	burst.lifetime = 0.9
+	var material: ParticleProcessMaterial = ParticleProcessMaterial.new()
+	material.direction = Vector3(0, 1, 0)
+	material.spread = 55.0
+	material.initial_velocity_min = 2.5
+	material.initial_velocity_max = 4.5
+	material.gravity = Vector3(0, -6, 0)
+	material.scale_min = 0.05
+	material.scale_max = 0.1
+	material.color = Color("ffd76a")
+	burst.process_material = material
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = Vector2(0.16, 0.16)
+	var quad_material: StandardMaterial3D = StandardMaterial3D.new()
+	quad_material.albedo_color = Color("ffd76a")
+	quad_material.emission_enabled = true
+	quad_material.emission = Color("ffaa22")
+	quad_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	quad_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	quad.material = quad_material
+	burst.draw_pass_1 = quad
+	burst.position = player.position + Vector3(0, 1.6, 0)
+	add_child(burst)
+	burst.emitting = true
+	get_tree().create_timer(1.4).timeout.connect(burst.queue_free)

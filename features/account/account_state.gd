@@ -251,7 +251,10 @@ func _build_character(name: String, class_id: String, first_uid: int) -> Diction
 		"potion_buff": {},
 		"proficiency": proficiency,
 		"creed": {},
-		"skills": {}
+		"skills": {},
+		"tutorial": {"step": 0, "done": false},
+		"learned_skills": [],
+		"skill_loadout": []
 	}
 	return {"character": character, "next_uid": uid}
 

@@ -191,6 +191,9 @@ var current_tab: String = ""
 var navigation_menu: MenuButton
 var auto_enabled: bool = false
 var notice_timer: float = 0.0
+var tutorial_panel: PanelContainer
+var tutorial_title_label: Label
+var tutorial_text_label: Label
 var dialogue_active: bool = false
 var collection_count: int = -1
 
@@ -339,6 +342,27 @@ func configure(play: GameSession) -> void:
 	target_label = UIStyle.label("Nenhum alvo · T para selecionar", 15, UIStyle.MUTED)
 	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	target_box.add_child(target_label)
+	tutorial_panel = PanelContainer.new()
+	tutorial_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	tutorial_panel.offset_left = -330
+	tutorial_panel.offset_right = 330
+	tutorial_panel.offset_top = 140
+	tutorial_panel.offset_bottom = 238
+	tutorial_panel.add_theme_stylebox_override("panel", UIStyle.box(Color(0.08, 0.07, 0.04, 0.92), Color("d1ab6f"), 12))
+	add_child(tutorial_panel)
+	_add_corners(tutorial_panel)
+	var tutorial_box: VBoxContainer = VBoxContainer.new()
+	tutorial_panel.add_child(tutorial_box)
+	tutorial_title_label = UIStyle.label("", 20, Color("ffe08a"), true)
+	tutorial_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tutorial_box.add_child(tutorial_title_label)
+	tutorial_text_label = UIStyle.wrapped("")
+	tutorial_text_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tutorial_box.add_child(tutorial_text_label)
+	var skip: Button = UIStyle.button("Pular tutorial (veterano)", func() -> void: session.state.skip_tutorial())
+	skip.custom_minimum_size.y = 30
+	tutorial_box.add_child(skip)
+	tutorial_panel.hide()
 	region_label = UIStyle.label("", 18, UIStyle.COPPER, true)
 	region_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	region_label.offset_left = -260
@@ -649,6 +673,10 @@ func refresh() -> void:
 	for id: String in attribute_values:
 		attribute_values[id].text = str(int(view.attributes.get(id, 0)))
 		attribute_buttons[id].disabled = view.available_points <= 0
+	tutorial_panel.visible = view.tutorial_active
+	if view.tutorial_active:
+		tutorial_title_label.text = "★ " + view.tutorial_title
+		tutorial_text_label.text = view.tutorial_text
 	quest_title.text = "%d/%d · %s" % [view.quest_step, view.quest_total, view.quest_title]
 	quest.text = view.quest_text
 	travel_button.text = "Retornar ao NPC" if view.claim_enabled else view.travel_label
