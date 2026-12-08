@@ -16,6 +16,10 @@ var account_label: Label
 var creation_overlay: Control
 var name_edit: LineEdit
 var class_description: Label
+var preview_portrait: TextureRect
+var preview_story: Label
+var preview_stats: Label
+var preview_skills: Label
 var creation_error: Label
 var class_buttons: Dictionary = {}
 var chosen_class: String = ""
@@ -207,8 +211,21 @@ func _build_slot(row: Dictionary) -> PanelContainer:
 		create.disabled = account.safe_mode
 		column.add_child(create)
 		return card
-	column.add_child(UIStyle.label(str(row.name), 26, UIStyle.PAPER, true))
-	column.add_child(UIStyle.label("%s · nível %d" % [str(row.class_name), int(row.level)], 17, UIStyle.COPPER))
+	var identity: HBoxContainer = HBoxContainer.new()
+	column.add_child(identity)
+	var thumb: TextureRect = TextureRect.new()
+	thumb.custom_minimum_size = Vector2(64, 80)
+	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var specific: String = "res://assets/ui/portraits/%s_%s.png" % [str(row.class_id), str(row.get("presentation_id", "masculine"))]
+	var fallback: String = "res://assets/ui/portraits/%s.png" % str(row.class_id)
+	thumb.texture = load(specific) if ResourceLoader.exists(specific) else load(fallback)
+	identity.add_child(thumb)
+	var identity_text: VBoxContainer = VBoxContainer.new()
+	identity.add_child(identity_text)
+	identity_text.add_child(UIStyle.label(str(row.name), 26, UIStyle.PAPER, true))
+	identity_text.add_child(UIStyle.label("%s · nível %d" % [str(row.class_name), int(row.level)], 17, UIStyle.COPPER))
+	identity_text.add_child(UIStyle.label("Região: %s" % str(row.get("region_id", "ashvale")), 15, UIStyle.MUTED))
 	var actions: HBoxContainer = HBoxContainer.new()
 	column.add_child(actions)
 	var choose: Button = UIStyle.button("Selecionado" if bool(row.active) else "Selecionar", _select_character.bind(str(row.id)))
@@ -239,10 +256,28 @@ func _on_message(text: String) -> void:
 func _build_creation() -> void:
 	creation_overlay = _overlay()
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size.x = 560
+	panel.custom_minimum_size.x = 1020
 	creation_overlay.get_node("Center").add_child(panel)
+	var split: HBoxContainer = HBoxContainer.new()
+	panel.add_child(split)
 	var column: VBoxContainer = VBoxContainer.new()
-	panel.add_child(column)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_child(column)
+	var preview: VBoxContainer = VBoxContainer.new()
+	preview.custom_minimum_size.x = 380
+	split.add_child(preview)
+	preview_portrait = TextureRect.new()
+	preview_portrait.custom_minimum_size = Vector2(380, 340)
+	preview_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	preview.add_child(preview_portrait)
+	preview_story = UIStyle.wrapped("", UIStyle.MUTED)
+	preview.add_child(preview_story)
+	preview_stats = UIStyle.wrapped("", UIStyle.COPPER)
+	preview.add_child(preview_stats)
+	preview.add_child(UIStyle.label("HABILIDADES", 14, UIStyle.COPPER))
+	preview_skills = UIStyle.wrapped("", UIStyle.PAPER)
+	preview.add_child(preview_skills)
 	column.add_child(UIStyle.label("NOVO HERÓI", 15, UIStyle.COPPER))
 	column.add_child(UIStyle.label("Quem atravessa o véu?", 32, UIStyle.PAPER, true))
 	column.add_child(UIStyle.wrapped("Escolha um nome e um caminho. Você poderá trocar de classe dentro do mundo, mas a jornada começa com a sua escolha.", UIStyle.MUTED))
@@ -314,6 +349,8 @@ func _overlay() -> Control:
 func _open_creation() -> void:
 	if account.safe_mode:
 		return
+	if account_overlay != null:
+		account_overlay.visible = false
 	name_edit.text = ""
 	creation_error.text = ""
 	_choose_class(str(CATALOG.starter.get("class_id", "vanguard")))
@@ -331,6 +368,7 @@ func _choose_class(id: String) -> void:
 	var definition: Dictionary = CATALOG.classes.get(id, {})
 	class_description.text = str(definition.get("description", ""))
 	creation_error.text = ""
+	_refresh_preview()
 
 func _choose_presentation(id: String) -> void:
 	if not PlayerAppearanceCatalog.PRESENTATIONS.has(id):
@@ -339,6 +377,7 @@ func _choose_presentation(id: String) -> void:
 	for key: Variant in presentation_buttons:
 		presentation_buttons[key].button_pressed = str(key) == id
 	creation_error.text = ""
+	_refresh_preview()
 
 func _confirm_creation() -> void:
 	if not _create_character_from_form():
@@ -506,3 +545,23 @@ func _confirm_account() -> void:
 	else:
 		_play_ui("res://assets/audio/ui/ui_error.wav")
 		account_error.text = message_label.text
+
+func _refresh_preview() -> void:
+	if preview_portrait == null or chosen_class.is_empty():
+		return
+	var specific: String = "res://assets/ui/portraits/%s_%s.png" % [chosen_class, chosen_presentation]
+	var fallback: String = "res://assets/ui/portraits/%s.png" % chosen_class
+	preview_portrait.texture = load(specific) if ResourceLoader.exists(specific) else load(fallback)
+	var definition: Dictionary = CATALOG.classes.get(chosen_class, {})
+	preview_story.text = str(definition.get("story", definition.get("description", "")))
+	preview_stats.text = "Ataque %d · Defesa %d · Vida %d · Velocidade %.1f · Crítico %d%%" % [int(definition.get("attack", 0)), int(definition.get("defense", 0)), int(definition.get("health", 0)), float(definition.get("speed", 0.0)), int(float(definition.get("critical", 0.0)) * 100.0)]
+	var lines: Array[String] = ["Ataque básico — sempre disponível"]
+	var rows: Array = []
+	for id: String in CATALOG.skills:
+		var skill: Dictionary = CATALOG.skills[id]
+		if str(skill.get("class", "")) == chosen_class:
+			rows.append(skill)
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("slot", 0)) < int(b.get("slot", 0)))
+	for skill: Dictionary in rows:
+		lines.append("%s (Nv %d) — %s" % [str(skill.get("name", "")), int(skill.get("unlock_level", 1)), str(skill.get("description", ""))])
+	preview_skills.text = "\n".join(lines)

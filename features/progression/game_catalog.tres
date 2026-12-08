@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 classes = {
-"vanguard": {"name": "Vanguarda", "description": "Espada e escudo. Resiste na linha de frente.", "attack": 18, "defense": 10, "health": 160, "reach": 3.5, "speed": 5.0, "model": "Iron", "weapon": "iron_sword", "skill_name": "Corte da aurora", "skill_factor": 2.4, "skill_cooldown": 5.0, "attack_interval": 1.0, "critical": 0.05, "crit_factor": 1.6},
-"ranger": {"name": "Patrulheiro", "description": "Arco e mobilidade. Controla o combate à distância.", "attack": 23, "defense": 5, "health": 120, "reach": 13.0, "speed": 5.8, "model": "Ranger", "weapon": "ash_bow", "skill_name": "Flecha do eclipse", "skill_factor": 2.8, "skill_cooldown": 6.0, "attack_interval": 1.15, "critical": 0.08, "crit_factor": 1.7}
+"vanguard": {"name": "Vanguarda", "description": "Espada e escudo. Resiste na linha de frente.", "story": "Os Vangardas juraram guardar o Pouso da Bruma quando as cinzas caíram. De espada e escudo, são a muralha entre Ashvale e o que rasteja nas ruínas.", "attack": 18, "defense": 10, "health": 160, "reach": 3.5, "speed": 5.0, "model": "Iron", "weapon": "iron_sword", "skill_name": "Corte da aurora", "skill_factor": 2.4, "skill_cooldown": 5.0, "attack_interval": 1.0, "critical": 0.05, "crit_factor": 1.6},
+"ranger": {"name": "Patrulheiro", "description": "Arco e mobilidade. Controla o combate à distância.", "story": "Os Patrulheiros leem o vento da Costa dos Ecos e marcam a presa antes do primeiro passo. Nenhuma flecha é desperdiçada: cada uma carrega um nome.", "attack": 23, "defense": 5, "health": 120, "reach": 13.0, "speed": 5.8, "model": "Ranger", "weapon": "ash_bow", "skill_name": "Flecha do eclipse", "skill_factor": 2.8, "skill_cooldown": 6.0, "attack_interval": 1.15, "critical": 0.08, "crit_factor": 1.7}
 }
 items = {
 "iron_sword": {"name": "Espada do vigia", "slot": "weapon", "class": "vanguard", "attack": 6, "defense": 0, "rarity": 0, "icon": "sword"},

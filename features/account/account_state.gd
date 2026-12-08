@@ -83,6 +83,8 @@ func slots() -> Array[Dictionary]:
 				"class_id": class_id,
 				"class_name": class_display_name(class_id),
 				"level": int(progress.get("level", 1)),
+				"presentation_id": str(row.get("presentation_id", "masculine")),
+				"region_id": str(row.get("position", {}).get("region_id", "ashvale")),
 				"active": id == active
 			})
 		else:
