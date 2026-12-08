@@ -62,7 +62,7 @@ func run() -> void:
 			plaza_label_found = label.text.contains("[b]") and label.outline_size > 0 and label.mesh is PlaneMesh and material != null
 	check(plaza_label_found, "world placename signs use the RichText3D plane with outlined BBCode hierarchy")
 	check(all_text_render_on_demand, "RichText3D labels render on content changes, not continuously")
-	check(game.npcs.size() > 0 and game.npcs.all(func(npc: Dictionary) -> bool: return not (npc.get("label") as RichText3D).visible), "NPC labels stay quiet until an NPC is in interaction range")
+	check(game.npcs.size() > 0 and game.npcs.all(func(npc: Dictionary) -> bool: return str(npc.get("id", "")) == game._active_quest_npc_id() or not (npc.get("label") as RichText3D).visible), "NPC labels stay quiet except the active quest giver marker")
 	if not game.npcs.is_empty():
 		var nearby_npc: Dictionary = game.npcs[0]
 		game.player.global_position = (nearby_npc.get("node") as Node3D).global_position

@@ -19,6 +19,48 @@ const ForgePanelScript = preload("res://features/ui/forge_panel.gd")
 const SkillPanelScript = preload("res://features/ui/skill_panel.gd")
 const ICONS: Dictionary = {"sword": preload("res://assets/icons/sword.svg"), "bow": preload("res://assets/icons/bow.svg"), "armor": preload("res://assets/icons/armor.svg"), "mount": preload("res://assets/icons/mount.svg"), "sigil": preload("res://assets/icons/sigil.svg"), "crystal": preload("res://assets/icons/crystal.svg"), "quest": preload("res://assets/icons/quest.svg"), "skill": preload("res://assets/icons/skill.svg"), "bag": preload("res://assets/icons/bag.svg")}
 
+class Orb:
+	extends Control
+	var value: float = 100.0:
+		set(next):
+			value = next
+			queue_redraw()
+	var max_value: float = 100.0:
+		set(next):
+			max_value = maxf(1.0, next)
+			queue_redraw()
+	var fill_color: Color = Color("c1272d"):
+		set(next):
+			fill_color = next
+			queue_redraw()
+	var caption: String = ""
+
+	func _draw() -> void:
+		var center: Vector2 = size * 0.5
+		var radius: float = minf(size.x, size.y) * 0.5 - 2.0
+		draw_circle(center, radius, Color(0.03, 0.05, 0.07, 0.92))
+		var ratio: float = clampf(value / max_value, 0.0, 1.0)
+		if ratio > 0.0:
+			var level_y: float = center.y + radius * (1.0 - 2.0 * ratio)
+			var points: PackedVector2Array = PackedVector2Array()
+			var steps: int = 40
+			for i: int in steps + 1:
+				# Segment below the fill level, swept along the circle.
+				var a: float = lerpf(asin(clampf((level_y - center.y) / radius, -1.0, 1.0)), PI - asin(clampf((level_y - center.y) / radius, -1.0, 1.0)), float(i) / float(steps))
+				points.append(center + Vector2(cos(a), sin(a)) * (radius - 3.0))
+			if ratio >= 0.999:
+				draw_circle(center, radius - 3.0, fill_color)
+			elif points.size() > 2:
+				draw_colored_polygon(points, fill_color)
+		draw_arc(center, radius, 0.0, TAU, 64, Color("bf946c"), 3.0)
+		draw_arc(center, radius - 5.0, 0.0, TAU, 64, Color(0, 0, 0, 0.55), 1.5)
+		draw_circle(center + Vector2(-radius * 0.35, -radius * 0.45), radius * 0.16, Color(1, 1, 1, 0.28))
+		var font: Font = UIStyle.BODY
+		var number: String = str(roundi(value))
+		draw_string(font, center + Vector2(-font.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x * 0.5, 4), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+		if not caption.is_empty():
+			draw_string(font, center + Vector2(-font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x * 0.5, 20), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("ffe9bb"))
+
 var session: GameSession
 var view: CampaignViewModel
 var wallet: Label
@@ -29,11 +71,13 @@ var stats_label: Label
 var points_label: Label
 var attribute_values: Dictionary = {}
 var attribute_buttons: Dictionary = {}
-var hp: ProgressBar
+var hp: Orb
 var xp: ProgressBar
 var status_label: Label
 var quest: Label
 var quest_title: Label
+var side_quests: Label
+var minimap_region: Label
 var travel_button: Button
 var claim: Button
 var pane: PanelContainer
@@ -65,11 +109,10 @@ var target_label: Label
 var auto_button: Button
 var skill_buttons: Array[Button] = []
 var last_skill_texts: Array[String] = []
-var flight_panel: PanelContainer
-var flight_bar: ProgressBar
+var flight_panel: VBoxContainer
+var flight_bar: Orb
 var flight_label: Label
 var flight_hint: Label
-var flight_fill: StyleBoxFlat
 var current_tab: String = ""
 var navigation_menu: MenuButton
 var auto_enabled: bool = false
@@ -83,150 +126,206 @@ func configure(play: GameSession) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = UIStyle.build_theme()
+	# Compact top-right header: chapter, systems, wallet, save, menu.
 	var header: PanelContainer = PanelContainer.new()
-	_pin(header, 24, 20, -24, 86, true)
+	header.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	header.offset_left = -820
+	header.offset_right = -16
+	header.offset_top = 12
+	header.offset_bottom = 60
+	add_child(header)
 	var header_row: HBoxContainer = HBoxContainer.new()
 	header_row.name = "HeaderRow"
 	header.add_child(header_row)
-	header_row.add_child(UIStyle.label("VÉU DE CINZAS", 28, UIStyle.PAPER, true))
-	subtitle = UIStyle.label("CAPÍTULO 1/8 · OFFLINE", 15, UIStyle.MUTED)
+	subtitle = UIStyle.label("CAPÍTULO 1/8 · OFFLINE", 14, UIStyle.MUTED)
 	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_row.add_child(subtitle)
 	navigation_menu = MenuButton.new()
 	navigation_menu.name = "SystemsMenu"
 	navigation_menu.text = "Sistemas  ▾"
-	navigation_menu.custom_minimum_size = Vector2(148, 44)
+	navigation_menu.custom_minimum_size = Vector2(128, 36)
 	header_row.add_child(navigation_menu)
 	for index: int in NAV_TABS.size():
 		navigation_menu.get_popup().add_item(NAV_TABS[index], index)
 	navigation_menu.get_popup().id_pressed.connect(_on_navigation_selected)
-	wallet = UIStyle.label("", 20, UIStyle.COPPER)
+	wallet = UIStyle.label("", 16, UIStyle.COPPER)
 	header_row.add_child(wallet)
-	header_row.add_child(UIStyle.button("Salvar", _save))
+	var save_button: Button = UIStyle.button("Salvar", _save)
+	save_button.custom_minimum_size = Vector2(76, 36)
+	header_row.add_child(save_button)
 	menu_button = UIStyle.button("Menu", _return_to_menu)
+	menu_button.custom_minimum_size = Vector2(72, 36)
 	header_row.add_child(menu_button)
-	var character_box: PanelContainer = PanelContainer.new()
-	_pin(character_box, 24, 108, 320, 220)
-	var char_row: VBoxContainer = VBoxContainer.new()
-	character_box.add_child(char_row)
-	identity = UIStyle.label("", 20, UIStyle.PAPER, true)
-	char_row.add_child(identity)
-	hp = ProgressBar.new()
-	hp.custom_minimum_size.y = 22
-	char_row.add_child(hp)
-	xp = ProgressBar.new()
-	xp.custom_minimum_size.y = 12
-	xp.show_percentage = false
-	xp.add_theme_stylebox_override("fill", UIStyle.box(UIStyle.COPPER, UIStyle.COPPER, 0))
-	char_row.add_child(xp)
-	status_label = UIStyle.label("", 15, UIStyle.MUTED)
-	char_row.add_child(status_label)
+	# Circular minimap placeholder, top-left, with the region under it.
+	var minimap: PanelContainer = PanelContainer.new()
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	minimap.offset_left = 16
+	minimap.offset_right = 126
+	minimap.offset_top = 12
+	minimap.offset_bottom = 122
+	var minimap_style: StyleBoxFlat = UIStyle.box(Color(0.10, 0.16, 0.13, 0.88), UIStyle.COPPER, 0)
+	minimap_style.set_corner_radius_all(55)
+	minimap_style.set_border_width_all(3)
+	minimap.add_theme_stylebox_override("panel", minimap_style)
+	add_child(minimap)
+	var minimap_mark: Label = UIStyle.label("◆", 22, Color("ffe08a"))
+	minimap_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	minimap_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	minimap.add_child(minimap_mark)
+	minimap_region = UIStyle.label("", 12, Color("ffe9bb"), true)
+	minimap_region.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	minimap_region.offset_left = 0
+	minimap_region.offset_right = 142
+	minimap_region.offset_top = 126
+	minimap_region.offset_bottom = 148
+	minimap_region.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	minimap_region.add_theme_color_override("font_shadow_color", UIStyle.INK)
+	minimap_region.add_theme_constant_override("shadow_offset_x", 1)
+	minimap_region.add_theme_constant_override("shadow_offset_y", 2)
+	add_child(minimap_region)
+	# Quest tracker, right side: main quest card plus compact side contracts.
+	# Clicking the travel button auto-runs the quest or returns to the NPC.
 	var contract: PanelContainer = PanelContainer.new()
-	_pin(contract, 24, 266, 320, 470)
+	contract.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	contract.offset_left = -312
+	contract.offset_right = -16
+	contract.offset_top = 72
+	contract.offset_bottom = 300
+	add_child(contract)
 	var quest_box: VBoxContainer = VBoxContainer.new()
 	contract.add_child(quest_box)
-	quest_title = UIStyle.label("", 19, UIStyle.COPPER, true)
+	quest_title = UIStyle.label("", 17, UIStyle.COPPER, true)
 	quest_box.add_child(quest_title)
 	quest = UIStyle.wrapped("")
+	quest.add_theme_font_size_override("font_size", 15)
 	quest_box.add_child(quest)
 	travel_button = UIStyle.button("Seguir para as ruínas", _travel_quest, ICONS.quest)
 	travel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	travel_button.custom_minimum_size.y = 50
+	travel_button.custom_minimum_size.y = 42
 	quest_box.add_child(travel_button)
 	claim = UIStyle.button("Receber recompensa", _claim)
 	# Quest rewards are delivered through the quest-giver dialogue; keeping a
 	# second claim button here made the compact quest card overflow.
 	claim.hide()
 	quest_box.add_child(claim)
-	flight_panel = PanelContainer.new()
-	_pin(flight_panel, 24, 478, 320, 576)
-	var flight_column: VBoxContainer = VBoxContainer.new()
-	flight_panel.add_child(flight_column)
-	var flight_row: HBoxContainer = HBoxContainer.new()
-	flight_column.add_child(flight_row)
-	flight_row.add_child(UIStyle.label("PLANADOR", 17, UIStyle.COPPER, true))
-	flight_label = UIStyle.label("Pronto · vigor 100%", 15, UIStyle.PAPER)
-	flight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	flight_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	flight_row.add_child(flight_label)
-	flight_bar = ProgressBar.new()
-	flight_bar.custom_minimum_size.y = 12
-	flight_bar.max_value = 100.0
-	flight_bar.value = 100.0
-	flight_bar.show_percentage = false
-	flight_bar.tooltip_text = "Vigor do voo"
-	flight_fill = UIStyle.box(UIStyle.GREEN, UIStyle.GREEN, 0)
-	flight_bar.add_theme_stylebox_override("fill", flight_fill)
-	flight_column.add_child(flight_bar)
-	flight_hint = UIStyle.label("Espaço pula · Espaço no ar: pulo duplo · segurar Espaço: planador · Shift desce", 14, UIStyle.MUTED)
-	flight_column.add_child(flight_hint)
+	side_quests = UIStyle.label("", 14, UIStyle.MUTED)
+	quest_box.add_child(side_quests)
+	# Target frame, top-center, thin.
 	var target_box: PanelContainer = PanelContainer.new()
 	target_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	target_box.offset_left = -220
-	target_box.offset_right = 100
-	target_box.offset_top = 110
-	target_box.offset_bottom = 160
+	target_box.offset_left = -150
+	target_box.offset_right = 150
+	target_box.offset_top = 66
+	target_box.offset_bottom = 104
 	add_child(target_box)
-	target_label = UIStyle.label("Nenhum alvo · T para selecionar", 16, UIStyle.MUTED)
+	target_label = UIStyle.label("Nenhum alvo · T para selecionar", 15, UIStyle.MUTED)
 	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	target_box.add_child(target_label)
 	region_label = UIStyle.label("", 18, UIStyle.COPPER, true)
 	region_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	region_label.offset_left = -260
 	region_label.offset_right = 260
-	region_label.offset_top = 84
-	region_label.offset_bottom = 108
+	region_label.offset_top = 112
+	region_label.offset_bottom = 134
 	region_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	region_label.add_theme_color_override("font_shadow_color", UIStyle.INK)
 	region_label.add_theme_constant_override("shadow_offset_x", 1)
 	region_label.add_theme_constant_override("shadow_offset_y", 2)
 	region_label.visible = false
 	add_child(region_label)
+	# Bottom bar: life orb, identity/XP/skills, vigor orb.
+	var bottom: HBoxContainer = HBoxContainer.new()
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	bottom.offset_left = -420
+	bottom.offset_right = 420
+	bottom.offset_top = -140
+	bottom.offset_bottom = -46
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(bottom)
+	var life_column: VBoxContainer = VBoxContainer.new()
+	bottom.add_child(life_column)
+	hp = Orb.new()
+	hp.custom_minimum_size = Vector2(92, 92)
+	hp.fill_color = Color("c1272d")
+	hp.caption = "VIDA"
+	hp.tooltip_text = "Vida"
+	life_column.add_child(hp)
+	var center_column: VBoxContainer = VBoxContainer.new()
+	center_column.alignment = BoxContainer.ALIGNMENT_END
+	bottom.add_child(center_column)
+	identity = UIStyle.label("", 16, UIStyle.PAPER, true)
+	identity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	identity.add_theme_color_override("font_shadow_color", UIStyle.INK)
+	identity.add_theme_constant_override("shadow_offset_x", 1)
+	identity.add_theme_constant_override("shadow_offset_y", 2)
+	center_column.add_child(identity)
+	status_label = UIStyle.label("", 14, Color("e8a09a"))
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	center_column.add_child(status_label)
+	xp = ProgressBar.new()
+	xp.custom_minimum_size = Vector2(430, 7)
+	xp.show_percentage = false
+	xp.add_theme_stylebox_override("fill", UIStyle.box(Color("7fd4c1"), Color("7fd4c1"), 0))
+	center_column.add_child(xp)
 	var actions: HBoxContainer = HBoxContainer.new()
-	actions.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	actions.offset_left = -430
-	actions.offset_right = 430
-	actions.offset_top = -135
-	actions.offset_bottom = -71
-	add_child(actions)
+	center_column.add_child(actions)
 	var attack_button: Button = UIStyle.button("1  Atacar", attack_requested.emit.bind(false), ICONS.sword)
-	attack_button.custom_minimum_size = Vector2(135, 64)
+	attack_button.custom_minimum_size = Vector2(104, 52)
 	actions.add_child(attack_button)
 	for slot: int in 3:
 		var button: Button = UIStyle.button("%d  Habilidade" % (slot + 2), skill_requested.emit.bind(slot), ICONS.skill)
-		button.custom_minimum_size = Vector2(165, 64)
-		button.add_theme_font_size_override("font_size", 14)
+		button.custom_minimum_size = Vector2(118, 52)
+		button.add_theme_font_size_override("font_size", 13)
 		button.clip_text = true
 		actions.add_child(button)
 		skill_buttons.append(button)
 		last_skill_texts.append("")
 	auto_button = UIStyle.button("5  Auto: desligado", _toggle_auto, ICONS.sigil)
-	auto_button.custom_minimum_size = Vector2(175, 64)
+	auto_button.custom_minimum_size = Vector2(132, 52)
 	actions.add_child(auto_button)
+	flight_panel = VBoxContainer.new()
+	bottom.add_child(flight_panel)
+	flight_bar = Orb.new()
+	flight_bar.custom_minimum_size = Vector2(92, 92)
+	flight_bar.fill_color = Color("2b6cb0")
+	flight_bar.caption = "VIGOR"
+	flight_bar.max_value = 100.0
+	flight_bar.value = 100.0
+	flight_bar.tooltip_text = "Vigor do voo"
+	flight_panel.add_child(flight_bar)
+	flight_label = UIStyle.label("Pronto · vigor 100%", 13, UIStyle.PAPER)
+	flight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	flight_panel.add_child(flight_label)
+	flight_hint = UIStyle.label("Espaço pula · Espaço no ar: pulo duplo · segurar Espaço: planador · Shift desce", 12, UIStyle.MUTED)
+	flight_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	flight_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	flight_hint.custom_minimum_size.x = 150
+	flight_hint.hide()
+	flight_panel.add_child(flight_hint)
 	var home_button: Button = UIStyle.button("Voltar ao pouso", travel_requested.emit.bind("home"))
 	home_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	home_button.offset_left = 24
-	home_button.offset_right = 220
-	home_button.offset_top = -135
-	home_button.offset_bottom = -87
+	home_button.offset_left = 16
+	home_button.offset_right = 176
+	home_button.offset_top = -92
+	home_button.offset_bottom = -48
 	add_child(home_button)
-	var controls: Label = UIStyle.label("WASD mover · Espaço pular · G voo · T alvo · E falar · M montar · I/P/N/C painéis · ESC fechar", 14, UIStyle.PAPER)
+	var controls: Label = UIStyle.label("WASD mover · Espaço pular/duplo/planador · T alvo · E falar · M montar · I/P/N/C painéis · ESC fechar", 13, UIStyle.PAPER)
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	controls.offset_left = 24
-	controls.offset_right = -24
-	controls.offset_top = -41
-	controls.offset_bottom = -14
+	controls.offset_left = 16
+	controls.offset_right = -16
+	controls.offset_top = -38
+	controls.offset_bottom = -8
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.add_theme_color_override("font_shadow_color", UIStyle.INK)
 	controls.add_theme_constant_override("shadow_offset_x", 1)
 	controls.add_theme_constant_override("shadow_offset_y", 2)
 	add_child(controls)
-	notice = UIStyle.label("Bem-vindo ao Pouso da Bruma. Explore as ruínas e cumpra seu primeiro contrato.", 19, UIStyle.PAPER)
+	notice = UIStyle.label("Bem-vindo ao Pouso da Bruma. Explore as ruínas e cumpra seu primeiro contrato.", 17, UIStyle.PAPER)
 	notice.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	notice.offset_left = 340
 	notice.offset_right = -340
-	notice.offset_top = -186
-	notice.offset_bottom = -144
+	notice.offset_top = -196
+	notice.offset_bottom = -156
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notice.add_theme_color_override("font_shadow_color", UIStyle.INK)
@@ -237,8 +336,8 @@ func configure(play: GameSession) -> void:
 	pane.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	pane.offset_left = -496
 	pane.offset_right = -24
-	pane.offset_top = 164
-	pane.offset_bottom = -198
+	pane.offset_top = 72
+	pane.offset_bottom = -170
 	add_child(pane)
 	pane_scroll = ScrollContainer.new()
 	pane_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -429,6 +528,15 @@ func refresh() -> void:
 	travel_button.text = "Retornar ao NPC" if view.claim_enabled else view.travel_label
 	travel_button.tooltip_text = "Ir ao objetivo, lutar até concluí-lo e retornar ao NPC da missão."
 	claim.disabled = not view.claim_enabled
+	var side_lines: Array[String] = []
+	for bounty: Dictionary in view.side_contracts:
+		if bool(bounty.claimed):
+			continue
+		var mark: String = "◆ ENTREGA · " if bool(bounty.claimable) else "• "
+		side_lines.append("%s%s · %d/%d" % [mark, str(bounty.title), int(bounty.kills), int(bounty.target)])
+		if side_lines.size() >= 3:
+			break
+	side_quests.text = "\n".join(side_lines)
 	xp.tooltip_text = "%d / %d XP" % [view.xp_current, xp.max_value]
 	var count: int = view.collection_contracts + view.collection_items
 	if count != collection_count:
@@ -527,6 +635,7 @@ func show_region(name: String) -> void:
 	if region_label.text == text and region_timer > 0.0:
 		return
 	region_label.text = text
+	minimap_region.text = name
 	region_label.visible = true
 	region_label.modulate.a = 1.0
 	region_timer = 4.0
@@ -568,22 +677,22 @@ func update_target(text: String) -> void:
 
 func update_status(text: String) -> void:
 	status_label.text = text
+	status_label.visible = not text.is_empty()
 
 func update_flight(flying: bool, stamina_ratio: float, cooldown: float, state_name: String) -> void:
 	if flight_bar == null:
 		return
 	var ratio: float = clampf(stamina_ratio, 0.0, 1.0)
 	flight_bar.value = ratio * 100.0
-	var color: Color = UIStyle.GREEN
+	var color: Color = Color("2b6cb0")
 	if ratio < 0.3:
 		color = UIStyle.RED
 	elif ratio < 0.6:
 		color = UIStyle.COPPER
-	flight_fill.bg_color = color
-	flight_fill.border_color = color
+	flight_bar.fill_color = color
 	if flying:
 		flight_label.text = "%s · vigor %d%%" % [state_name, roundi(ratio * 100.0)]
-		flight_hint.text = "Shift desce · G recolhe · pouse para atacar"
+		flight_hint.text = "Shift desce · solte o Espaço para recolher"
 	elif cooldown > 0.0:
 		flight_label.text = "Recompondo · %.1f s" % cooldown
 		flight_hint.text = "Aguarde para abrir o planador novamente"
