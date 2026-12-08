@@ -1277,6 +1277,7 @@ func _sync_character() -> void:
 		player.attack.cancel()
 		player.status.clear()
 	player.health.configure(int(state.stats().health), changed_class or level != last_level)
+	_apply_equipment_visual()
 	last_level = level
 	player.damage = int(state.stats().attack)
 	player.defense = int(state.stats().defense)
@@ -1696,3 +1697,12 @@ func _play_ui_sound(path: String) -> void:
 	add_child(player_node)
 	player_node.play()
 	get_tree().create_timer(1.2).timeout.connect(player_node.queue_free)
+
+func _apply_equipment_visual() -> void:
+	var weapon: Dictionary = state.item_by_uid(int(state.data.equipment.get("weapon", 0)))
+	var armor: Dictionary = state.item_by_uid(int(state.data.equipment.get("armor", 0)))
+	var weapon_def: Dictionary = CATALOG.items.get(str(weapon.get("definition", "")), {})
+	var armor_def: Dictionary = CATALOG.items.get(str(armor.get("definition", "")), {})
+	player.visual.apply_equipment_visual(
+		str(weapon.get("definition", "")), int(weapon.get("enhancement", 0)), int(weapon_def.get("rarity", 0)),
+		str(armor.get("definition", "")), int(armor.get("enhancement", 0)), int(armor_def.get("rarity", 0)))

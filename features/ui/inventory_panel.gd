@@ -196,6 +196,9 @@ func refresh() -> void:
 		slot.icon = ITEM_ICONS.get(str(item.definition), icons.get(str(item.icon)))
 		slot.text = ""
 		badge.text = ("+%d" % int(item.enhancement)) + (" E" if bool(item.equipped) else "")
+		if int(item.enhancement) >= 5:
+			slot.modulate = Color(1.3, 1.12, 0.7) if int(item.enhancement) < 7 else Color(1.5, 1.25, 0.75)
+			badge.add_theme_color_override("font_color", Color("ffd76a"))
 		var border: Color = UIStyle.GOLD if selected == int(item.uid) else GameCatalog.RARITY_COLORS[int(item.rarity)]
 		var style: StyleBoxFlat = UIStyle.box(Color(0.05, 0.06, 0.09, 0.95), border, 0)
 		style.set_border_width_all(2 if selected == int(item.uid) else 1)

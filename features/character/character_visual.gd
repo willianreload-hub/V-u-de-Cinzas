@@ -218,12 +218,77 @@ func _attach_quaternius(skeleton: Skeleton3D, bone: String, weapon: String) -> v
 	attachment.bone_name = bone
 	skeleton.add_child(attachment)
 	var item: Node3D = WEAPONS[weapon].instantiate()
+	item.name = "Equipped_" + weapon
 	attachment.add_child(item)
 	item.scale = Vector3.ONE * (0.42 if weapon == "sword" else 0.5 if weapon == "shield" else 0.38)
 	if weapon == "bow":
 		item.rotation_degrees = Vector3(0, -90.0, 90.0)
 	else:
 		item.rotation_degrees.y = -90.0 if bone == "hand_l" else 90.0
+
+const GLOW_COLORS: Array[Color] = [Color("a3adb8"), Color("74b996"), Color("78afe1"), Color("b291da"), Color("ffd76a"), Color("ff9a7a")]
+
+func apply_equipment_visual(weapon_definition: String, weapon_enhancement: int, weapon_rarity: int, armor_definition: String, armor_enhancement: int, armor_rarity: int) -> void:
+	if model == null:
+		return
+	var weapon_tint: Color = Color("8a7bd8") if weapon_definition.begins_with("dusk") else Color.WHITE
+	for node: Node in model.find_children("Equipped_*", "Node3D", true, false):
+		_tint_equipment(node, weapon_tint, weapon_enhancement, weapon_rarity)
+	var armor_tint: Color = Color("c9a86a") if armor_definition == "warden_armor" else Color("b08968")
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_name: String = String(mesh.name).to_lower()
+		if mesh_name.contains("body") or mesh_name.contains("chest") or mesh_name.contains("torso") or mesh_name.contains("armor"):
+			_tint_mesh(mesh, armor_tint, armor_enhancement, armor_rarity)
+
+func _tint_equipment(root_node: Node, tint: Color, enhancement: int, rarity: int) -> void:
+	for mesh: MeshInstance3D in root_node.find_children("*", "MeshInstance3D", true, false):
+		_tint_mesh(mesh, tint, enhancement, rarity)
+	if enhancement >= 7 and root_node is Node3D:
+		var sparkle: GPUParticles3D = GPUParticles3D.new()
+		sparkle.name = "EnhancementSparkle"
+		sparkle.amount = 18
+		sparkle.lifetime = 0.8
+		var process: ParticleProcessMaterial = ParticleProcessMaterial.new()
+		process.direction = Vector3(0, 1, 0)
+		process.spread = 60.0
+		process.initial_velocity_min = 0.3
+		process.initial_velocity_max = 0.8
+		process.gravity = Vector3.ZERO
+		process.scale_min = 0.02
+		process.scale_max = 0.05
+		process.color = GLOW_COLORS[clampi(rarity, 0, 5)]
+		sparkle.process_material = process
+		var quad: QuadMesh = QuadMesh.new()
+		quad.size = Vector2(0.09, 0.09)
+		var quad_mat: StandardMaterial3D = StandardMaterial3D.new()
+		quad_mat.albedo_color = GLOW_COLORS[clampi(rarity, 0, 5)]
+		quad_mat.emission_enabled = true
+		quad_mat.emission = quad_mat.albedo_color
+		quad_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		quad_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		quad.material = quad_mat
+		sparkle.draw_pass_1 = quad
+		(root_node as Node3D).add_child(sparkle)
+		sparkle.emitting = true
+
+func _tint_mesh(mesh: MeshInstance3D, tint: Color, enhancement: int, rarity: int) -> void:
+	if mesh.mesh == null:
+		return
+	for surface: int in mesh.mesh.get_surface_count():
+		var base: Material = mesh.get_surface_override_material(surface)
+		if base == null:
+			base = mesh.mesh.surface_get_material(surface)
+		if base is BaseMaterial3D:
+			var mat: BaseMaterial3D = (base as BaseMaterial3D).duplicate()
+			var original: Color = mesh.get_meta("base_albedo_%d" % surface, mat.albedo_color)
+			if not mesh.has_meta("base_albedo_%d" % surface):
+				mesh.set_meta("base_albedo_%d" % surface, mat.albedo_color)
+			mat.albedo_color = original * tint
+			if enhancement >= 5:
+				mat.emission_enabled = true
+				mat.emission = GLOW_COLORS[clampi(rarity, 0, 5)]
+				mat.emission_energy_multiplier = [0.0, 0.0, 0.0, 0.0, 0.0, 0.55, 1.15, 2.0][clampi(enhancement, 0, 7)]
+			mesh.set_surface_override_material(surface, mat)
 
 func _install_knight_cape_cloth(skeleton: Skeleton3D) -> void:
 	if skeleton == null or not ClassDB.class_exists("BoneClothSimulator3D"):
@@ -358,6 +423,7 @@ func _attach(skeleton: Skeleton3D, bone: String, weapon: String) -> void:
 	attachment.bone_name = bone
 	skeleton.add_child(attachment)
 	var item: Node3D = WEAPONS[weapon].instantiate()
+	item.name = "Equipped_" + weapon
 	attachment.add_child(item)
 
 func locomotion(moving: bool, delta: float) -> void:
