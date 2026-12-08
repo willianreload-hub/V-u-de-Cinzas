@@ -172,7 +172,9 @@ func refresh() -> void:
 	view = session.view()
 	var display_name: String = view.character_name if not view.character_name.is_empty() else "Portador"
 	name_label.text = "%s\n%s · Nível %d" % [display_name.to_upper(), view.class_title, view.level]
-	portrait.texture = PORTRAITS.get(view.class_id, PORTRAITS.vanguard)
+	var specific_portrait: String = "res://assets/ui/portraits/%s_%s.png" % [view.class_id, view.presentation_id]
+	portrait.texture = load(specific_portrait) if ResourceLoader.exists(specific_portrait) else PORTRAITS.get(view.class_id, PORTRAITS.vanguard)
+	portrait.modulate = Color.WHITE.lerp(PlayerAppearanceCatalog.tint_color(view.appearance_tint), 0.18)
 	stats_label.text = "Poder de ataque  %d\nArmadura  %d\nVida  %d" % [view.attack, view.defense, view.health]
 	var lines: Array[String] = []
 	for id: String in AttributeRules.IDS:

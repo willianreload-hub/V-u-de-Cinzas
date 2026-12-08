@@ -225,6 +225,7 @@ static func migrate_v1(legacy: Dictionary, quest_id: String = "main_01", quest_t
 				"milestones": legacy.get("milestones", {}).duplicate(true),
 				"elites": int(legacy.get("elites", 0)),
 				"story": legacy.get("story", {}).duplicate(true),
+				"appearance_tint": str(legacy.get("appearance_tint", "cobre")),
 				"tutorial": legacy.get("tutorial", {"step": 7, "done": true}).duplicate(true),
 				"learned_skills": legacy.get("learned_skills", []).duplicate(true),
 				"skill_loadout": legacy.get("skill_loadout", []).duplicate(true)
@@ -285,6 +286,7 @@ func to_legacy() -> Dictionary:
 		"milestones": character.get("milestones", {}).duplicate(true),
 		"elites": int(character.get("elites", 0)),
 		"story": character.get("story", {}).duplicate(true),
+		"appearance_tint": str(character.get("appearance_tint", "cobre")),
 		"tutorial": character.get("tutorial", {"step": 7, "done": true}).duplicate(true),
 		"learned_skills": character.get("learned_skills", []).duplicate(true),
 		"skill_loadout": character.get("skill_loadout", []).duplicate(true),
@@ -554,6 +556,7 @@ func update_from_legacy(legacy: Dictionary, quest_id: String = "main_01", quest_
 	character.milestones = legacy.get("milestones", {}).duplicate(true)
 	character.elites = int(legacy.get("elites", 0))
 	character.story = legacy.get("story", {}).duplicate(true)
+	character.appearance_tint = str(legacy.get("appearance_tint", "cobre"))
 	character.tutorial = legacy.get("tutorial", {"step": 7, "done": true}).duplicate(true)
 	character.learned_skills = legacy.get("learned_skills", []).duplicate(true)
 	character.skill_loadout = legacy.get("skill_loadout", []).duplicate(true)

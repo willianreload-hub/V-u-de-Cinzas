@@ -64,6 +64,7 @@ func new_campaign() -> void:
 		"creed": {},
 		"skills": {},
 		"tutorial": {"step": 0, "done": false},
+		"appearance_tint": "cobre",
 		"learned_skills": [],
 		"skill_loadout": [],
 		"side_contracts": {},

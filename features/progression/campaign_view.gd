@@ -84,6 +84,8 @@ var tutorial_title: String = ""
 var tutorial_text: String = ""
 var tutorial_npc: String = ""
 var npc_stories: Array[Dictionary] = []
+var presentation_id: String = "masculine"
+var appearance_tint: String = "cobre"
 
 static func build(state: CampaignState) -> CampaignView:
 	var view: CampaignView = CampaignView.new()
@@ -107,6 +109,8 @@ static func build(state: CampaignState) -> CampaignView:
 	view.class_title = str(class_definition.get("name", view.class_id))
 	if state.world != null:
 		view.character_name = str(state.world.character().get("name", ""))
+		view.presentation_id = str(state.world.character().get("presentation_id", "masculine"))
+		view.appearance_tint = str(state.world.character().get("appearance_tint", data.get("appearance_tint", "cobre")))
 	view.level = int(progress.get("level", 1))
 	view.xp_current = int(progress.get("xp", 0))
 	view.xp_required = catalog.xp_required(view.level)

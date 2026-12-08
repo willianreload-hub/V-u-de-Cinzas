@@ -290,6 +290,14 @@ func _tint_mesh(mesh: MeshInstance3D, tint: Color, enhancement: int, rarity: int
 				mat.emission_energy_multiplier = [0.0, 0.0, 0.0, 0.0, 0.0, 0.55, 1.15, 2.0][clampi(enhancement, 0, 7)]
 			mesh.set_surface_override_material(surface, mat)
 
+func apply_tint(tint: Color) -> void:
+	if model == null:
+		return
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_name: String = String(mesh.name).to_lower()
+		if mesh_name.contains("hair") or mesh_name.contains("eyebrow") or mesh_name.contains("cape") or mesh_name.contains("cloak"):
+			_tint_mesh(mesh, tint, 0, 0)
+
 func _install_knight_cape_cloth(skeleton: Skeleton3D) -> void:
 	if skeleton == null or not ClassDB.class_exists("BoneClothSimulator3D"):
 		return

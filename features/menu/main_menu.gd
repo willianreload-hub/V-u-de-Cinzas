@@ -25,6 +25,8 @@ var class_buttons: Dictionary = {}
 var chosen_class: String = ""
 var presentation_buttons: Dictionary = {}
 var chosen_presentation: String = PlayerAppearanceCatalog.DEFAULT_PRESENTATION
+var chosen_tint: String = PlayerAppearanceCatalog.DEFAULT_TINT
+var tint_buttons: Dictionary = {}
 var delete_overlay: Control
 var delete_label: Label
 var delete_id: String = ""
@@ -318,6 +320,17 @@ func _build_creation() -> void:
 		presentations.add_child(button)
 	var appearance_hint: Label = UIStyle.wrapped("Vanguarda · Peasant   |   Patrulheiro · Ranger", UIStyle.MUTED)
 	column.add_child(appearance_hint)
+	column.add_child(UIStyle.label("COR DO CABELO / MANTO", 14, UIStyle.COPPER))
+	var tints: HBoxContainer = HBoxContainer.new()
+	column.add_child(tints)
+	for tint_id: String in PlayerAppearanceCatalog.TINTS:
+		var tint_button: Button = UIStyle.button(tint_id.capitalize(), _choose_tint.bind(tint_id))
+		tint_button.toggle_mode = true
+		tint_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tint_button.modulate = PlayerAppearanceCatalog.tint_color(tint_id).lerp(Color.WHITE, 0.45)
+		tint_buttons[tint_id] = tint_button
+		tints.add_child(tint_button)
+	_choose_tint(chosen_tint)
 	creation_error = UIStyle.label("", 16, UIStyle.RED)
 	column.add_child(creation_error)
 	var actions: HBoxContainer = HBoxContainer.new()
@@ -394,7 +407,7 @@ func _create_character_from_form() -> bool:
 	if chosen_class.is_empty():
 		creation_error.text = "Escolha uma classe."
 		return false
-	if not account.create_character(name_edit.text, chosen_class, chosen_presentation):
+	if not account.create_character(name_edit.text, chosen_class, chosen_presentation, chosen_tint):
 		creation_error.text = message_label.text
 		return false
 	return true
@@ -565,3 +578,10 @@ func _refresh_preview() -> void:
 	for skill: Dictionary in rows:
 		lines.append("%s (Nv %d) — %s" % [str(skill.get("name", "")), int(skill.get("unlock_level", 1)), str(skill.get("description", ""))])
 	preview_skills.text = "\n".join(lines)
+
+func _choose_tint(tint_id: String) -> void:
+	chosen_tint = PlayerAppearanceCatalog.normalize_tint(tint_id)
+	for key: Variant in tint_buttons:
+		tint_buttons[key].button_pressed = str(key) == chosen_tint
+	if preview_portrait != null:
+		preview_portrait.modulate = Color.WHITE.lerp(PlayerAppearanceCatalog.tint_color(chosen_tint), 0.18)

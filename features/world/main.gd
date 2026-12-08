@@ -1279,6 +1279,7 @@ func _sync_character() -> void:
 		player.status.clear()
 	player.health.configure(int(state.stats().health), changed_class or level != last_level)
 	_apply_equipment_visual()
+	player.visual.apply_tint(PlayerAppearanceCatalog.tint_color(str(player_character.get("appearance_tint", "cobre"))))
 	last_level = level
 	player.damage = int(state.stats().attack)
 	player.defense = int(state.stats().defense)

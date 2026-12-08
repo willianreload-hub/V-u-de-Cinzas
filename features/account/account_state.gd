@@ -107,7 +107,7 @@ func validate_name(raw: String) -> String:
 			return "O nome contém caracteres inválidos."
 	return ""
 
-func create_character(raw_name: String, class_id: String, presentation_id: String = PlayerAppearanceCatalog.DEFAULT_PRESENTATION) -> bool:
+func create_character(raw_name: String, class_id: String, presentation_id: String = PlayerAppearanceCatalog.DEFAULT_PRESENTATION, tint_id: String = PlayerAppearanceCatalog.DEFAULT_TINT) -> bool:
 	if safe_mode:
 		message.emit("Crie um novo save em outro perfil; este arquivo está preservado.")
 		return false
@@ -133,6 +133,7 @@ func create_character(raw_name: String, class_id: String, presentation_id: Strin
 		return false
 	var built: Dictionary = _build_character(raw_name.strip_edges(), class_id, int(next.get("next_item_uid", 1)))
 	built.character.presentation_id = presentation_id
+	built.character.appearance_tint = PlayerAppearanceCatalog.normalize_tint(tint_id)
 	next.characters[character_id] = built.character
 	next.next_item_uid = int(built.next_uid)
 	next.next_character_uid = int(character_id.substr(1)) + 1
